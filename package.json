@@ -23,10 +23,10 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@nuxt/fonts": "^1.2.0",
+    "@nuxt/fonts": "^1.2.1",
     "@nuxtjs/sitemap": "^9.2.0",
     "@pinia/nuxt": "^1.0.3",
-    "@sentry/nuxt": "^11.17.0",
+    "@sentry/nuxt": "^11.19.0",
     "@vueuse/core": "^15.1.0",
     "graphql": "^17.1.0",
     "graphql-ws": "^6.4.3",
@@ -37,13 +37,13 @@
     "pinia-plugin-persistedstate": "^4.7.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@nuxt/test-utils": "^4.4.0",
-    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/i18n": "^10.7.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/leaflet": "^1.9.22",
-    "@types/node": "^24.19.2",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^24.19.4",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "5.1.0",
     "@vue/test-utils": "^2.6.0",
