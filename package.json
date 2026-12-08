@@ -55,7 +55,7 @@
     "typescript": "^6.0.3",
     "vite": "catalog:",
     "vite-plus": "1.7.0",
-    "vue-tsc": "^3.3.14",
+    "vue-tsc": "^3.4.0",
     "ws": "^8.23.1"
   },
   "packageManager": "pnpm@12.15.0"
