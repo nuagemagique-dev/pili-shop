@@ -170,8 +170,7 @@ test.describe('categories', () => {
     await expect.poll(() => chipIsActive(page, ids[0] ?? ''), { timeout: 3_000 }).toBe(true)
   })
 
-  test('a long category name stays inside its chip', async ({ page, backend, brand }) => {
-    void backend
+  test('a long category name stays inside its chip', async ({ page, backend: _backend, brand }) => {
     await page.goto('/fr/menu')
     await waitForNuxtHydration(page)
     const widest = await page
