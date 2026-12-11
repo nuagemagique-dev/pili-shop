@@ -151,7 +151,8 @@ export default defineNuxtConfig({
     project: envOr('SENTRY_PROJECT', 'tsb-core'),
     authToken: process.env.SENTRY_AUTH_TOKEN,
     sourcemaps: {
-      disable: envOr('SENTRY_AUTH_TOKEN', '') === '',
+      upload: envOr('SENTRY_AUTH_TOKEN', '') !== '',
+      injectDebugIds: envOr('SENTRY_AUTH_TOKEN', '') !== '',
     },
   },
 
