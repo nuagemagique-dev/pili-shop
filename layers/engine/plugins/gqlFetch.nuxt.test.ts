@@ -170,7 +170,8 @@ describe('GraphQL errors', () => {
       operationName: 'ProductList',
       extensions: { code: 'PRODUCT_NOT_FOUND', productId: 'p1' },
     })
-    expect((error as GqlError).errors).toHaveLength(2)
+    if (!(error instanceof GqlError)) throw new Error('expected a GqlError')
+    expect(error.errors).toHaveLength(2)
     // Not a session problem: no renewal, no retry.
     expect(oidc.silentRenew).not.toHaveBeenCalled()
     expect($fetchMock).toHaveBeenCalledOnce()

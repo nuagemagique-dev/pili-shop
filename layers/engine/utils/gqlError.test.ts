@@ -196,8 +196,9 @@ describe('toGqlError', () => {
         null,
       ],
       'Updated',
-    ) as GqlError
+    )
     expect(error).toBeInstanceOf(GqlError)
+    if (!(error instanceof GqlError)) throw new Error('expected a GqlError')
     expect(error.errors).toEqual([
       { message: 'denied', path: ['sub'], extensions: { code: 'FORBIDDEN' } },
       { message: 'GraphQL error' },
