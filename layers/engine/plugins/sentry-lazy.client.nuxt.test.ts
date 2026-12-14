@@ -188,10 +188,10 @@ describe('errors raised while the SDK is not there', () => {
 
   it('keeps a Nuxt app error, but not a redirect or a client error (a 404) of a Nuxt error', async () => {
     const hooks = setup()
-    hooks['app:error']!(createError({ statusCode: 404 }))
-    hooks['app:error']!(createError({ statusCode: 302 }))
+    hooks['app:error']!(createError({ status: 404 }))
+    hooks['app:error']!(createError({ status: 302 }))
     expect(loader.startSentry).not.toHaveBeenCalled()
-    const fault = createError({ statusCode: 500 })
+    const fault = createError({ status: 500 })
     hooks['app:error']!(fault)
     expect(loader.startSentry).toHaveBeenCalledOnce()
     hooks['app:error']!(null)
