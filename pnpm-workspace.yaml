@@ -13,6 +13,11 @@ catalog:
 
 overrides:
   vite: 'catalog:'
+  # tar 7 has high advisories with no 7.x fix (Security scan, 2026-12). It only reaches
+  # us through nuxt > nitropack > @vercel/nft > @mapbox/node-pre-gyp, whose latest
+  # release still asks ^7.4.0; nft only uses node-pre-gyp to locate binaries, never
+  # to unpack. Drop this once node-pre-gyp depends on tar 8.
+  '@mapbox/node-pre-gyp>tar': ^8.1.9
 
 # Dependency install scripts do not run unless listed. esbuild's only checks its
 # platform binary (the one it ships as a platform package works without), but
@@ -44,3 +49,6 @@ publicHoistPattern:
   - pinia
   - vue-i18n
   - '@intlify/utils'
+
+minimumReleaseAgeExclude:
+  - tar@8.1.9
