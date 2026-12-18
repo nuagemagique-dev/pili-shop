@@ -83,6 +83,14 @@ export const networkNoise = [
   /^(?:TypeError: )?(?:Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?)(?: \([^)]*\))?$/u,
 ]
 
+/*
+ * Errors thrown by scripts that the browser or an in-app WebView puts into the page, which the shop's code never
+ * throws. YGFLIEGE-CORE-5 "Stylesheet append timeout": an iOS in-app browser (WKWebView) whose injected script logs
+ * objects to the console and rejects a promise of its own; the message is in neither the shop nor its dependencies,
+ * and the only stack frame is the SDK's own wrapper.
+ */
+export const injectedNoise = [/^(?:Error: )?Stylesheet append timeout$/u]
+
 /** Scripts of browser extensions: an error whose stack points there came from an extension, not from the shop. */
 export const extensionUrls = [
   /^safari-(?:web-)?extension:\/\//iu,
@@ -104,6 +112,13 @@ const isDocumentFrame = (frame: Frame): boolean => {
 }
 
 /*
+ * Code run from a string (`eval`, `new Function`): the shop never does that (its CSP has no 'unsafe-eval'), so such a
+ * frame is a script someone else injected. YGFLIEGE-CORE-4: a Chrome extension or translation tool on Windows tried to
+ * eval on /zh, the CSP refused it, and the EvalError's only frames were `<anonymous>:1`.
+ */
+const isEvaluatedFrame = (frame: Frame): boolean => frame.filename === '<anonymous>'
+
+/*
  * The production HTML is served on a single line, so a frame of the document below line 1 is a script the browser put into
  * the page itself: Chrome on iOS runs its translation and autofill scripts that way and WebKit attributes them to the page's
  * URL (TSB-CORE-P "Maximum call stack size exceeded", TSB-CORE-Q "Error: La": /fr/auth/login:197, Russian-language phone, the
@@ -115,7 +130,10 @@ export function isInjectedScriptError(frames: readonly Frame[]): boolean {
   )
   return (
     located.length > 0 &&
-    located.every((f) => isDocumentFrame(f) && typeof f.lineno === 'number' && f.lineno > 1)
+    located.every(
+      (f) =>
+        isEvaluatedFrame(f) || (isDocumentFrame(f) && typeof f.lineno === 'number' && f.lineno > 1),
+    )
   )
 }
 
@@ -189,7 +207,7 @@ export function initSentry(Sentry: SentryModule, env: SentryEnvironment): void {
       stackFrameVariables: false,
     },
 
-    ignoreErrors: [...oidcNoise, ...extensionNoise, ...networkNoise],
+    ignoreErrors: [...oidcNoise, ...extensionNoise, ...networkNoise, ...injectedNoise],
     denyUrls: extensionUrls,
     beforeSend: createBeforeSend(),
   })

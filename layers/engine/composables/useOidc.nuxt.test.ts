@@ -8,6 +8,7 @@ import { isSilentRenewUnavailable } from '#engine/utils/silentRenewError'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { useNuxtApp, useRuntimeConfig } from '#imports'
 import { LOCALE_CODES } from '#engine/lib/locales'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 interface FakeUser {
   access_token: string
@@ -69,9 +70,13 @@ describe('the user manager', () => {
     expect(String(options.scope).split(' ')).toEqual(
       expect.arrayContaining(['openid', 'profile', 'email', 'offline_access']),
     )
-    // Tokens and the login state survive closing the browser: both stores are localStorage.
-    expect(options.userStore).toMatchObject({ options: { store: localStorage } })
-    expect(options.stateStore).toMatchObject({ options: { store: localStorage } })
+    // Tokens and the login state survive closing the browser: both stores are localStorage (through the guard that
+    // falls back to memory when the browser blocks it).
+    expect(options.userStore).toMatchObject({ options: { store: safeLocalStorage() } })
+    expect(options.stateStore).toMatchObject({ options: { store: safeLocalStorage() } })
+    safeLocalStorage().setItem('oidc.probe', '1')
+    expect(localStorage.getItem('oidc.probe')).toBe('1')
+    localStorage.removeItem('oidc.probe')
   })
 
   it('returns to the callback page in the language of the page the customer is on', async () => {

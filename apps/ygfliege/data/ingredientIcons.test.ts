@@ -28,6 +28,19 @@ describe('foodIconKey', () => {
     expect(foodIconKey('Tranches de bœuf')).toBe('beef-slices')
   })
 
+  it('places the words that used to need a lookbehind (Safari < 16.4 cannot parse one)', () => {
+    expect(foodIconKey('Œuf de caille')).toBe('quail-eggs')
+    expect(foodIconKey('Oeuf')).toBe('quail-eggs')
+    expect(foodIconKey('Un oeuf')).toBe('quail-eggs')
+    expect(foodIconKey('Boulettes de bœuf')).toBe('beef-balls')
+    expect(foodIconKey('Tranches de boeuf')).toBe('beef-slices')
+    expect(foodIconKey('米粉')).toBe('rice-vermicelli')
+    expect(foodIconKey('细米粉')).toBe('rice-vermicelli')
+    expect(foodIconKey('玉米粉')).not.toBe('rice-vermicelli')
+    expect(foodIconKey('Wortel')).toBe('carrot')
+    expect(foodIconKey('Gesneden wortel')).toBe('carrot')
+  })
+
   it('leaves a name it cannot place alone', () => {
     expect(foodIconKey('Sauce maison')).toBeUndefined()
   })

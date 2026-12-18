@@ -1,4 +1,8 @@
 /*
+ * No lookbehind (`(?<!...)`, `(?<=...)`) in these patterns: Safari before 16.4 cannot parse it, and since the regex is a
+ * literal the whole module fails to load there, taking the page down with it (YGFLIEGE-CORE-1, iOS 15). "Not after a
+ * letter" is written `(?:^|[^\p{L}])` instead; the patterns are only ever `test`ed, so the extra character does not matter.
+ *
  * The illustrated ingredient icons (public/images/ingredients, 64x64 SVGs drawn for the 2026 redesign): one per thing
  * that goes in a bowl, matched to a choice or product NAME by keyword in the four locales of the seeds, since the
  * catalogue is the dashboard's and ships no icon ids. The bowl composer tiles, the static menu and the product cards
@@ -81,7 +85,7 @@ const ICON_KEYWORDS: readonly { key: FoodIconKey; pattern: RegExp }[] = [
   // "bœuf" and "boeuf" contain the egg: an egg starts a word.
   {
     key: 'quail-eggs',
-    pattern: /caille|quail|kwartel|鹌鹑|(?<!\p{L})(?:œuf|oeuf)|eggs?\b|\bei\b|eieren|蛋/iu,
+    pattern: /caille|quail|kwartel|鹌鹑|(?:^|[^\p{L}])(?:œuf|oeuf)|eggs?\b|\bei\b|eieren|蛋/iu,
   },
   { key: 'tofu-skin', pattern: /peau de tofu|tofu ?skin|yuba|tofuvel|腐竹|豆皮|千张|油皮/iu },
   {
@@ -99,7 +103,7 @@ const ICON_KEYWORDS: readonly { key: FoodIconKey; pattern: RegExp }[] = [
   {
     key: 'rice-vermicelli',
     pattern:
-      /nouilles? de riz|vermicelles? de riz|rice ?(?:noodle|vermicelli)|rijstnoedel|rijstvermicelli|(?<!玉)米粉|米线|河粉/iu,
+      /nouilles? de riz|vermicelles? de riz|rice ?(?:noodle|vermicelli)|rijstnoedel|rijstvermicelli|(?:^|[^玉])米粉|米线|河粉/iu,
   },
   {
     key: 'sweet-potato-noodles',
@@ -136,7 +140,7 @@ const ICON_KEYWORDS: readonly { key: FoodIconKey; pattern: RegExp }[] = [
     pattern: /chou chinois|napa|chinese ?cabbage|chinese kool|大白菜|娃娃菜|白菜/iu,
   },
   { key: 'cabbage', pattern: /\bchou\b|cabbage|\bkool\b|卷心菜|包菜|圆白菜|甘蓝/iu },
-  { key: 'carrot', pattern: /carotte|carrot|(?<!\p{L})wortel|胡萝卜|红萝卜/iu },
+  { key: 'carrot', pattern: /carotte|carrot|(?:^|[^\p{L}])wortel|胡萝卜|红萝卜/iu },
   { key: 'spinach', pattern: /épinard|epinard|spinach|spinazie|菠菜/iu },
   { key: 'lettuce', pattern: /laitue|lettuce|\bsla\b|生菜|油麦菜|莴/iu },
   { key: 'broccoli', pattern: /brocoli|broccoli|西兰花|西蓝花/iu },

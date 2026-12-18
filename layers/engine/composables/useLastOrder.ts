@@ -5,6 +5,7 @@ import type { Order } from '#engine/types'
 import { pickReorderableOrder } from '#engine/utils/lastOrder'
 import { reportError } from '#engine/utils/reportError'
 import { useAuthStore } from '#engine/stores/auth'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 /*
  * The signed-in customer's last order that can be ordered again, for the "your last order" bar
@@ -33,7 +34,7 @@ const DISMISSED_KEY = 'tsb:reorder-bar-dismissed'
 
 const readDismissed = (): string | null => {
   try {
-    return globalThis.localStorage.getItem(DISMISSED_KEY)
+    return safeLocalStorage().getItem(DISMISSED_KEY)
   } catch {
     return null
   }
@@ -41,7 +42,7 @@ const readDismissed = (): string | null => {
 
 const writeDismissed = (orderId: string): void => {
   try {
-    globalThis.localStorage.setItem(DISMISSED_KEY, orderId)
+    safeLocalStorage().setItem(DISMISSED_KEY, orderId)
   } catch {
     // Storage blocked (private mode): the bar only stays closed until the page is reloaded.
   }

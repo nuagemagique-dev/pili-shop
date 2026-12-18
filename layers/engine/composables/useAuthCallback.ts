@@ -6,6 +6,7 @@ import { useAuthStore } from '#engine/stores/auth'
 import { useCartStore } from '#engine/stores/cart'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
 import { useTracking } from '#engine/composables/useTracking'
+import { safeSessionStorage } from '#engine/utils/webStorage'
 
 const ME = /* GraphQL */ `
   query {
@@ -106,8 +107,8 @@ export function useAuthCallback() {
 
   function consumeReturnTo(): string | null {
     if (typeof sessionStorage === 'undefined') return null
-    const raw = sessionStorage.getItem('oidc_return_to')
-    sessionStorage.removeItem('oidc_return_to')
+    const raw = safeSessionStorage().getItem('oidc_return_to')
+    safeSessionStorage().removeItem('oidc_return_to')
     // Only same-origin absolute paths that are not the auth flow itself (see sanitizeReturnTo).
     return sanitizeReturnTo(raw)
   }

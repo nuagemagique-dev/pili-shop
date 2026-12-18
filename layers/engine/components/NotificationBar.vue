@@ -182,7 +182,7 @@ const progressBarClass = 'bg-white/70'
 const close = () => {
   visible.value = false
   if (cookieConsent) {
-    localStorage.setItem('cookiesAccepted', 'true')
+    safeLocalStorage().setItem('cookiesAccepted', 'true')
   }
   emit('close')
 }
@@ -194,7 +194,7 @@ const invokeAction = () => {
 
 onMounted(async () => {
   // For cookie consent, only show if not already accepted.
-  if (cookieConsent && !localStorage.getItem('cookiesAccepted')) {
+  if (cookieConsent && !safeLocalStorage().getItem('cookiesAccepted')) {
     visible.value = true
   }
   if (!cookieConsent) {

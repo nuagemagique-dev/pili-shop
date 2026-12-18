@@ -1,4 +1,5 @@
 import { useState } from '#imports'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 /** The visitor's answer to the cookie banner: advertising cookies allowed or refused. */
 export type CookieConsentChoice = 'granted' | 'denied'
@@ -27,7 +28,7 @@ const isStoredConsent = (value: unknown): value is StoredConsent =>
 /** The stored choice, or null when there is none, it is unreadable or it has expired. Client only. */
 export const readStoredConsent = (now = Date.now()): CookieConsentChoice | null => {
   try {
-    const raw = globalThis.localStorage?.getItem(COOKIE_CONSENT_STORAGE_KEY)
+    const raw = safeLocalStorage().getItem(COOKIE_CONSENT_STORAGE_KEY)
     if (raw === undefined || raw === null || raw === '') return null
     const parsed: unknown = JSON.parse(raw)
     if (!isStoredConsent(parsed) || now - parsed.at > COOKIE_CONSENT_MAX_AGE_MS) return null
@@ -51,7 +52,7 @@ export const useCookieConsent = () => {
     choice.value = value
     bannerOpen.value = false
     try {
-      globalThis.localStorage?.setItem(
+      safeLocalStorage().setItem(
         COOKIE_CONSENT_STORAGE_KEY,
         JSON.stringify({ choice: value, at: Date.now() } satisfies StoredConsent),
       )

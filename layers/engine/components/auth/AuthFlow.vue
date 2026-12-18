@@ -301,9 +301,9 @@ onMounted(async () => {
    * first; on return we resume the IdP flow with the now-known authRequestID.
    */
   if (authRequestId) {
-    const pendingProvider = sessionStorage.getItem('pendingIdpProvider')
+    const pendingProvider = safeSessionStorage().getItem('pendingIdpProvider')
     if (pendingProvider) {
-      sessionStorage.removeItem('pendingIdpProvider')
+      safeSessionStorage().removeItem('pendingIdpProvider')
       await startIdpFlow(pendingProvider)
     }
   }
@@ -561,7 +561,7 @@ const startIdpFlow = async (provider: string) => {
   const { startIdpLogin } = useZitadelApi()
 
   const uiLocale = route.path.split('/')[1] || 'fr'
-  sessionStorage.setItem('oidcAuthRequestId', authRequestId)
+  safeSessionStorage().setItem('oidcAuthRequestId', authRequestId)
 
   const baseUrl = config.public.baseUrl as string
   const successUrl = `${baseUrl}/${uiLocale}/auth/idp/callback`
@@ -587,7 +587,7 @@ const loginWithProvider = async (provider: string) => {
     await startIdpFlow(provider)
   } else {
     // Web: stash the choice, redirect to Zitadel for authRequestID, resume on return.
-    sessionStorage.setItem('pendingIdpProvider', provider)
+    safeSessionStorage().setItem('pendingIdpProvider', provider)
     const { useOidc } = await import('#engine/composables/useOidc')
     const { signIn } = useOidc()
     const uiLocale = route.path.split('/')[1] || 'fr'

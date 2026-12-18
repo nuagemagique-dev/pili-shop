@@ -1,6 +1,7 @@
 import type { User } from '#engine/types'
 import { defineStore } from 'pinia'
 import { reportError } from '#engine/utils/reportError'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -28,7 +29,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = null
       // Also force-clear localStorage since pinia-persist may not flush in time
       if (import.meta.client) {
-        localStorage.removeItem('auth')
+        safeLocalStorage().removeItem('auth')
       }
       try {
         const { useOidc } = await import('#engine/composables/useOidc')
@@ -49,7 +50,7 @@ export const useAuthStore = defineStore('auth', {
     async deleteAccountSession() {
       this.user = null
       if (import.meta.client) {
-        localStorage.removeItem('auth')
+        safeLocalStorage().removeItem('auth')
       }
       try {
         const { useOidc } = await import('#engine/composables/useOidc')
@@ -63,15 +64,15 @@ export const useAuthStore = defineStore('auth', {
   /*
    * Explicit localStorage. `pinia-plugin-persistedstate/nuxt` defaults to
    * cookies; the OIDC tokens already live in localStorage (see useOidc), and
-   * `logout()` above force-clears `localStorage.removeItem('auth')`, so we
+   * `logout()` above force-clears `safeLocalStorage().removeItem('auth')`, so we
    * keep the persisted user record in the same storage to avoid double-write
    * quirks where SSR hydration could resurrect a stale cookie copy.
    */
   persist: {
     storage: {
-      getItem: (key) => (import.meta.client ? window.localStorage.getItem(key) : null),
+      getItem: (key) => (import.meta.client ? safeLocalStorage().getItem(key) : null),
       setItem: (key, value) => {
-        if (import.meta.client) window.localStorage.setItem(key, value)
+        if (import.meta.client) safeLocalStorage().setItem(key, value)
       },
     },
   },
