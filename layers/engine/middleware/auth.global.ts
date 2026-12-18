@@ -2,6 +2,7 @@
 import { defineNuxtRouteMiddleware, navigateTo } from 'nuxt/app'
 import { isSilentRenewUnavailable } from '#engine/utils/silentRenewError'
 import { reportError } from '#engine/utils/reportError'
+import { safeSessionStorage } from '#engine/utils/webStorage'
 
 export default defineNuxtRouteMiddleware(async (to) => {
   // Public pages skip auth check
@@ -34,7 +35,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   // Stash the original destination (incl. query) so processCallback can restore it after the OIDC round-trip.
   if (typeof sessionStorage !== 'undefined' && to.fullPath.startsWith('/')) {
-    sessionStorage.setItem('oidc_return_to', to.fullPath)
+    safeSessionStorage().setItem('oidc_return_to', to.fullPath)
   }
 
   // 3. Start OIDC flow (redirects to Zitadel Login V2 UI)

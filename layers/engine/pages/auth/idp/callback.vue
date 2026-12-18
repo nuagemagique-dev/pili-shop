@@ -61,7 +61,7 @@ let pendingAuthRequestId = ''
 
 const redirectToCallback = (callbackUrl: string) => {
   /* The OIDC callback route is where oidc-client-ts exchanges the code. */
-  sessionStorage.removeItem('oidcAuthRequestId')
+  safeSessionStorage().removeItem('oidcAuthRequestId')
   window.location.href = callbackUrl
 }
 
@@ -75,7 +75,7 @@ onMounted(async () => {
   // Zitadel appends id and token to the success URL
   const idpIntentId = route.query.id as string
   const idpIntentToken = route.query.token as string
-  const authRequestId = sessionStorage.getItem('oidcAuthRequestId')
+  const authRequestId = safeSessionStorage().getItem('oidcAuthRequestId')
 
   if (!idpIntentId || !idpIntentToken || !authRequestId) {
     error.value = true

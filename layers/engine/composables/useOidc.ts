@@ -11,6 +11,7 @@ import {
 import { type Ref, ref } from 'vue'
 import { LOCALE_CODES } from '#engine/lib/locales'
 import { useRuntimeConfig } from '#imports'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 const DEFAULT_LOCALE = 'fr'
 
@@ -107,8 +108,9 @@ export function useOidc() {
       // Off: the background renewal raced with middleware/plugin calls on the same refresh token; Zitadel's rotation logged the loser out mid-session. Renew lazily on navigation and on 401 instead.
       automaticSilentRenew: false,
       // Persist tokens across browser close; Zitadel enforces the 30-day idle / 90-day absolute refresh-token TTL.
-      userStore: new WebStorageStateStore({ store: localStorage }),
-      stateStore: new WebStorageStateStore({ store: localStorage }),
+      // safeLocalStorage: a browser that blocks site data (or a WebView without storage) gets a session for this page only instead of a crash on every getUser().
+      userStore: new WebStorageStateStore({ store: safeLocalStorage() }),
+      stateStore: new WebStorageStateStore({ store: safeLocalStorage() }),
     })
 
     // The network is back: no reason to wait out the cooldown.

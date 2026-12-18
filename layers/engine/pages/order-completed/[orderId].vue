@@ -333,6 +333,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeLocalStorage } from '#engine/utils/webStorage'
 import { computed, watch } from 'vue'
 import { definePageMeta, ref, useRoute } from '#imports'
 import { formatDate, formatTime, isSameBrusselsDay } from '#engine/utils/datetime'
@@ -495,7 +496,7 @@ const paymentEventStorageKey = `tsb_payment_event_${orderId}`
 const readPaymentEventFlag = (): boolean => {
   if (typeof window === 'undefined') return false
   try {
-    return window.localStorage.getItem(paymentEventStorageKey) !== null
+    return safeLocalStorage().getItem(paymentEventStorageKey) !== null
   } catch {
     return false
   }
@@ -503,7 +504,7 @@ const readPaymentEventFlag = (): boolean => {
 const writePaymentEventFlag = () => {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(paymentEventStorageKey, '1')
+    safeLocalStorage().setItem(paymentEventStorageKey, '1')
   } catch {
     /* Quota / private mode; funnel can dedupe by session */
   }

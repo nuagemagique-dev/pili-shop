@@ -428,6 +428,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeLocalStorage } from '#engine/utils/webStorage'
 import { breadcrumbList, useJsonLd } from '#engine/composables/useJsonLd'
 import { useLocalizedUrl } from '#engine/composables/useLocalizedUrl'
 definePageMeta({
@@ -494,13 +495,13 @@ const { trackEvent } = useTracking()
 const { phoneHref, phoneLabel } = useBrandPhone()
 const showAllergenNotice = ref(true)
 onMounted(() => {
-  if (localStorage.getItem('allergenNoticeDismissed') === 'true') {
+  if (safeLocalStorage().getItem('allergenNoticeDismissed') === 'true') {
     showAllergenNotice.value = false
   }
 })
 const dismissAllergenNotice = () => {
   showAllergenNotice.value = false
-  localStorage.setItem('allergenNoticeDismissed', 'true')
+  safeLocalStorage().setItem('allergenNoticeDismissed', 'true')
 }
 
 // Bumped by the modal's Retry: remounting it runs its product query again.

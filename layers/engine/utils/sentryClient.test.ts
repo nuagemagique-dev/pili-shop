@@ -11,6 +11,7 @@ import {
   extensionNoise,
   extensionUrls,
   initSentry,
+  injectedNoise,
   isInjectedScriptError,
   networkNoise,
   oidcNoise,
@@ -62,7 +63,7 @@ describe('initSentry', () => {
       tracesSampleRate: 0.1,
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 0,
-      ignoreErrors: [...oidcNoise, ...extensionNoise, ...networkNoise],
+      ignoreErrors: [...oidcNoise, ...extensionNoise, ...networkNoise, ...injectedNoise],
       denyUrls: extensionUrls,
       dataCollection: {
         userInfo: false,
@@ -255,6 +256,32 @@ describe('isInjectedScriptError', () => {
     expect(isInjectedScriptError([{ filename: '[native code]' }, {}])).toBe(false)
     expect(isInjectedScriptError([])).toBe(false)
     expect(isInjectedScriptError([{ filename: 'http://[bad', lineno: 5 }])).toBe(false)
+  })
+
+  it('flags code run from a string (eval), which the shop never does (YGFLIEGE-CORE-4)', () => {
+    expect(
+      isInjectedScriptError([
+        { filename: '<anonymous>', lineno: 1 },
+        { filename: '<anonymous>', lineno: 1 },
+      ]),
+    ).toBe(true)
+    expect(
+      isInjectedScriptError([
+        { filename: '<anonymous>', lineno: 1 },
+        { filename: 'https://shop.test/_nuxt/Ab12.js', lineno: 1 },
+      ]),
+    ).toBe(false)
+  })
+})
+
+describe('injected noise', () => {
+  it('matches the in-app WebView stylesheet timeout (YGFLIEGE-CORE-5)', () => {
+    expect(injectedNoise.some((p) => p.test('Stylesheet append timeout'))).toBe(true)
+    expect(injectedNoise.some((p) => p.test('Error: Stylesheet append timeout'))).toBe(true)
+  })
+
+  it('does not match other errors', () => {
+    expect(injectedNoise.some((p) => p.test('Stylesheet failed to load: /_nuxt/a.css'))).toBe(false)
   })
 })
 

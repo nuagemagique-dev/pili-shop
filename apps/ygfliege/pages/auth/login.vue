@@ -87,11 +87,11 @@ onMounted(async () => {
    * and the user would land on the form with no context.
    */
   if (route.query.session === 'expired') {
-    sessionStorage.setItem('auth_session_expired', '1')
+    safeSessionStorage().setItem('auth_session_expired', '1')
   }
-  if (sessionStorage.getItem('auth_session_expired') === '1') {
+  if (safeSessionStorage().getItem('auth_session_expired') === '1') {
     sessionExpired.value = true
-    if (authRequestId.value) sessionStorage.removeItem('auth_session_expired')
+    if (authRequestId.value) safeSessionStorage().removeItem('auth_session_expired')
   }
 
   // Have an authRequestId: AuthFlow can drive the OTP / SSO flows.

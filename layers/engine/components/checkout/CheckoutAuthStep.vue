@@ -58,7 +58,7 @@ const localePath = useLocalePath()
 // Stash the return URL before any redirect so the OIDC callback lands back on /checkout.
 const saveReturnTo = () => {
   if (typeof sessionStorage === 'undefined') return
-  sessionStorage.setItem('oidc_return_to', localePath('/checkout'))
+  safeSessionStorage().setItem('oidc_return_to', localePath('/checkout'))
 }
 
 const handleComplete = (callbackUrl: string) => {

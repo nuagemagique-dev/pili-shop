@@ -1,5 +1,6 @@
 import { authErrorKey, classifyAuthError, isUndeliverableEmailError } from './authErrors.ts'
 import { isValidEmail } from '../lib/validators.ts'
+import { safeSessionStorage } from '#engine/utils/webStorage'
 
 /*
  * The decisions of the sign-in flow (components/auth/AuthFlow.vue), kept pure so every path is pinned by
@@ -108,7 +109,7 @@ export function rememberCurrentPage(): void {
   const path = sanitizeReturnTo(`${pathname}${search}${hash}`)
   if (path === null) return
   try {
-    sessionStorage.setItem('oidc_return_to', path)
+    safeSessionStorage().setItem('oidc_return_to', path)
   } catch {
     // Storage unavailable: nothing to remember.
   }

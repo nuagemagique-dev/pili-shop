@@ -22,6 +22,7 @@ import { brand } from '#brand/brand'
 import { defineStore } from 'pinia'
 import { lineTotalCents } from '#engine/utils/pricing'
 import { quotedSnapshotPricing } from '#engine/utils/cartIssues'
+import { safeLocalStorage } from '#engine/utils/webStorage'
 
 export const MAX_ITEM_QUANTITY = 99
 
@@ -323,9 +324,9 @@ export const useCartStore = defineStore('cart', {
      * mount and rehydrates from localStorage.
      */
     storage: {
-      getItem: (key) => (import.meta.client ? window.localStorage.getItem(key) : null),
+      getItem: (key) => (import.meta.client ? safeLocalStorage().getItem(key) : null),
       setItem: (key, value) => {
-        if (import.meta.client) window.localStorage.setItem(key, value)
+        if (import.meta.client) safeLocalStorage().setItem(key, value)
       },
     },
     /*
