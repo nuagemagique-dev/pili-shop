@@ -122,7 +122,14 @@
 
           <!-- Dietary badges -->
           <div
-            v-if="p.isHalal || p.isVegetarian || p.isSpicy || p.isLunchOnly || p.isDiscountable"
+            v-if="
+              p.isHalal ||
+              p.isVegetarian ||
+              p.isSpicy ||
+              p.isLunchOnly ||
+              p.isDiscountable ||
+              p.takeawayPrice
+            "
             class="flex gap-2 flex-wrap"
           >
             <span
@@ -153,7 +160,14 @@
               {{ $t('menu.lunchOnly') }}
             </span>
             <span
-              v-if="p.isDiscountable"
+              v-if="p.takeawayPrice"
+              data-testid="takeaway-price-badge"
+              class="chip chip-static bg-emerald-50! border-emerald-200! text-emerald-800!"
+            >
+              {{ $t('menu.takeawayPriceBadge', { price: formatCents(toCents(p.takeawayPrice)) }) }}
+            </span>
+            <span
+              v-else-if="p.isDiscountable"
               class="chip chip-static bg-emerald-50! border-emerald-200! text-emerald-800!"
             >
               {{ $t('menu.pickupDiscountBadge', policyParams) }}
@@ -161,7 +175,10 @@
           </div>
 
           <!-- Description -->
-          <p v-if="p.description" class="text-sm leading-relaxed text-ygf-black/70">
+          <p
+            v-if="p.description"
+            class="text-sm leading-relaxed whitespace-pre-line text-ygf-black/70"
+          >
             {{ p.description }}
           </p>
         </div>
@@ -275,6 +292,7 @@ import MktPicture from '~/components/mkt/MktPicture.vue'
 import { cartItemAddedKey } from '#engine/composables/useEventBuses'
 import { useCartItemEdit } from '#engine/composables/useCartItemEdit'
 import { formatCents } from '#engine/lib/price'
+import { toCents } from '#engine/utils/money'
 import { lineSignature } from '#engine/utils/cartLines'
 import { useCartStore } from '#engine/stores/cart'
 import { useEventBus } from '@vueuse/core'
@@ -368,6 +386,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
       isSpicy
       isVegetarian
       isDiscountable
+      takeawayPrice
       pieceCount
       code
       category {

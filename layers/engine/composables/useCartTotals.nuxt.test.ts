@@ -126,6 +126,32 @@ describe('client totals (no server quote)', () => {
     expect(totals.amountToDeliveryMinimumCents.value).toBe(0)
   })
 
+  it('a product with its own takeaway price: 98 EUR delivered, 95 EUR for pickup, the others keep their 10 %', () => {
+    const { cart, totals } = setup()
+    const platter = makeProduct({
+      id: 'platter',
+      price: '98',
+      takeawayPrice: '95',
+      isDiscountable: false,
+    })
+    cart.paymentOption = 'CASH'
+    cart.address = address({ distance: 1000 })
+    cart.addProduct(platter, 1)
+    expect(totals.pickupDiscountCents.value).toBe(0)
+    expect(totals.payableCents.value).toBe(9800)
+
+    cart.collectionOption = 'PICKUP'
+    expect(totals.subtotalCents.value).toBe(9800)
+    expect(totals.pickupDiscountCents.value).toBe(300)
+    expect(totals.payableCents.value).toBe(9500)
+
+    cart.addProduct(makeProduct({ id: 'food', price: '25.00' }), 1)
+    cart.addProduct(platter, 1)
+    // 2 x 3 EUR + 10 % of 25 EUR.
+    expect(totals.pickupDiscountCents.value).toBe(850)
+    expect(totals.payableCents.value).toBe(21_250)
+  })
+
   it('pickup discount ignores non-discountable products and baskets under the threshold', () => {
     const { cart, totals } = setup()
     cart.collectionOption = 'PICKUP'

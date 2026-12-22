@@ -123,6 +123,7 @@
     "yes": "是",
     "no": "否",
     "pickupDiscountBadge": "自取立减{rate}%",
+    "takeawayPriceBadge": "自取价{price}",
     "restaurantClosed": "餐厅目前休息中。",
     "restaurantClosedDetails": "您可以浏览菜单，但暂时无法下单。",
     "onlineOrderingOff": "暂不支持在线点餐。",
@@ -137,9 +138,9 @@
     "loadFailed": "无法加载菜单。",
     "productLoadFailed": "无法加载该商品。",
     "picks": {
+      "featured": "本店推荐",
       "favorites": "您的最爱",
-      "ordered": "您点过的",
-      "popular": "最受欢迎"
+      "ordered": "您点过的"
     }
   },
   "days": {},

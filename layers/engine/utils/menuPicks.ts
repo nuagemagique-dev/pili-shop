@@ -1,33 +1,32 @@
 import type { Product } from '../types/index.ts'
 
 /*
- * The row at the top of the menu (components/menu/MenuPicksRow.vue): the customer's own products, or the most ordered
- * ones for everyone else. Pure: the composable (useMenuPicks.ts) loads the counts, this decides.
+ * The rows at the top of the menu (components/menu/MenuPicksRow.vue). Pure: this decides what they show.
  *
- *   - A customer whose past orders still give MENU_PICKS_MIN products on sale sees them, most often ordered first:
- *     "Vos favoris" once one of them was ordered twice, "Déjà commandés" before that. On the shop's data, 85% of
- *     second orders and over 90% of later ones repeat a product ordered before (2026-10).
- *   - Everyone else, and a customer with too few of their products left, sees "Les plus commandés".
- *   - Too few of either: no row.
+ *   - "À la une", for everyone: the products the restaurant puts forward in the dashboard (`isFeatured`), in the
+ *     menu's order. One product is enough.
+ *   - The signed-in customer's own products, when their past orders still give MENU_PICKS_MIN products on sale, most
+ *     often ordered first: "Vos favoris" once one of them was ordered twice, "Déjà commandés" before that. On the
+ *     shop's data, 85% of second orders and over 90% of later ones repeat a product ordered before (2026-10).
+ *   - Nothing to show: no row.
  *
- * Only products of the menu as it is now are shown (the server already leaves out the ones off sale, the menu's live
- * updates may have taken more away since).
+ * Only products of the menu as it is now and on sale are shown (the menu's live updates may have taken some away).
  */
 
-/** How often a product was ordered, as `myOrderedProducts` and `popularProducts` send it. */
+/** How often a product was ordered, as `myOrderedProducts` sends it. */
 export interface ProductOrderCount {
   productId: string
   orderCount: number
 }
 
-export type MenuPicksKind = 'favorites' | 'ordered' | 'popular'
+export type MenuPicksKind = 'featured' | 'favorites' | 'ordered'
 
 export interface MenuPicks {
   kind: MenuPicksKind
   products: Product[]
 }
 
-/** Fewer than this and the row is not worth the space it takes above the menu. */
+/** Fewer of the customer's products than this and their row is not worth the space it takes above the menu. */
 export const MENU_PICKS_MIN = 2
 export const MENU_PICKS_MAX = 8
 
@@ -46,24 +45,26 @@ export const matchMenuProducts = (
     .slice(0, max)
 }
 
-export const pickMenuRow = ({
+/** The rows to show, top first. */
+export const pickMenuRows = ({
   mine,
-  popular,
   products,
 }: {
   /** The signed-in customer's products, null when nobody is signed in or they are not loaded (yet). */
   mine: readonly ProductOrderCount[] | null
-  popular: readonly ProductOrderCount[]
   products: readonly Product[]
-}): MenuPicks | null => {
+}): MenuPicks[] => {
+  const rows: MenuPicks[] = []
+  const featured = products.filter((p) => p.isFeatured === true && p.isAvailable)
+  if (featured.length > 0) {
+    rows.push({ kind: 'featured', products: featured.slice(0, MENU_PICKS_MAX) })
+  }
   const own = matchMenuProducts(mine ?? [], products)
   if (own.length >= MENU_PICKS_MIN) {
-    return {
+    rows.push({
       kind: own.some((p) => p.orderCount >= 2) ? 'favorites' : 'ordered',
       products: own.map((p) => p.product),
-    }
+    })
   }
-  const top = matchMenuProducts(popular, products)
-  if (top.length >= MENU_PICKS_MIN) return { kind: 'popular', products: top.map((p) => p.product) }
-  return null
+  return rows
 }

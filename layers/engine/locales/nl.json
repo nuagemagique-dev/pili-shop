@@ -123,6 +123,7 @@
     "yes": "Ja",
     "no": "Nee",
     "pickupDiscountBadge": "{rate}% korting bij afhalen",
+    "takeawayPriceBadge": "{price} bij afhalen",
     "restaurantClosed": "Het restaurant is momenteel gesloten.",
     "restaurantClosedDetails": "U kunt het menu bekijken, maar bestellingen zijn niet beschikbaar.",
     "onlineOrderingOff": "Online bestellen is momenteel niet mogelijk.",
@@ -137,9 +138,9 @@
     "loadFailed": "We konden het menu niet laden.",
     "productLoadFailed": "We konden dit product niet laden.",
     "picks": {
+      "featured": "In de kijker",
       "favorites": "Jouw favorieten",
-      "ordered": "Eerder besteld",
-      "popular": "Meest besteld"
+      "ordered": "Eerder besteld"
     }
   },
   "days": {},

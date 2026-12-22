@@ -1,6 +1,11 @@
 import { OUT_OF_ZONE, deliveryFeeCentsForDistance, isExcludedPostcode } from '../lib/delivery.ts'
 import { type PriceableLine, lineTotalCents } from './pricing.ts'
-import { amountToMinimumCents, computePayableCents, pickupDiscountCents } from './payable.ts'
+import {
+  amountToMinimumCents,
+  computePayableCents,
+  pickupDiscountCents,
+  takeawaySavingCents,
+} from './payable.ts'
 import type { OrderingPolicy } from './orderingPolicy.ts'
 
 /*
@@ -13,7 +18,10 @@ import type { OrderingPolicy } from './orderingPolicy.ts'
  */
 
 export interface TotalsLine extends PriceableLine {
-  product: PriceableLine['product'] & { isDiscountable?: boolean | null }
+  product: PriceableLine['product'] & {
+    isDiscountable?: boolean | null
+    takeawayPrice?: string | null
+  }
 }
 
 export interface CartTotalsInput {
@@ -50,6 +58,7 @@ export function computeCartTotals(input: CartTotalsInput): CartTotalsCents {
   const lines = input.lines.map((item) => ({
     totalCents: lineTotalCents(item),
     isDiscountable: Boolean(item.product.isDiscountable),
+    takeawaySavingCents: takeawaySavingCents(item.product, item.quantity),
   }))
   const subtotalCents = lines.reduce((cents, line) => cents + line.totalCents, 0)
 

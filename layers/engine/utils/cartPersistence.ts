@@ -45,6 +45,8 @@ export interface PersistedSnapshot {
   priceCents: number
   pieceCount: number | null
   isDiscountable: boolean
+  /** The product's own pickup price; absent when it has none and in carts saved before the field existed. */
+  takeawayPriceCents?: number
   isLunchOnly: boolean
   category: { id: string; name: string; slug: string } | null
   /** Only the choices the line selected. */
@@ -66,6 +68,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown, fallback = ''): string =>
   typeof value === 'string' ? value : fallback
 const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.length > 0
+const isPositiveInteger = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0
 const optionalText = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 ? value : null
 
@@ -118,6 +122,9 @@ export function toPersistedLine(item: CartItem): PersistedLine {
       priceCents: toCents(product.price),
       pieceCount: product.pieceCount ?? null,
       isDiscountable: flags.isDiscountable === true,
+      ...(nonEmpty(product.takeawayPrice)
+        ? { takeawayPriceCents: toCents(product.takeawayPrice) }
+        : {}),
       isLunchOnly: flags.isLunchOnly === true,
       category:
         category === undefined
@@ -167,6 +174,9 @@ export function productFromSnapshot(productId: string, snapshot: PersistedSnapsh
     price: centsToDecimalString(snapshot.priceCents),
     slug: snapshot.slug,
     ...(nonEmpty(snapshot.imageUpdatedAt) ? { imageUpdatedAt: snapshot.imageUpdatedAt } : {}),
+    ...(snapshot.takeawayPriceCents === undefined
+      ? {}
+      : { takeawayPrice: centsToDecimalString(snapshot.takeawayPriceCents) }),
   }
 }
 
@@ -254,6 +264,9 @@ function cleanPersistedLine(value: unknown, max: number): PersistedLine | null {
       priceCents,
       pieceCount: typeof snapshot.pieceCount === 'number' ? snapshot.pieceCount : null,
       isDiscountable: snapshot.isDiscountable === true,
+      ...(isPositiveInteger(snapshot.takeawayPriceCents)
+        ? { takeawayPriceCents: snapshot.takeawayPriceCents }
+        : {}),
       isLunchOnly: snapshot.isLunchOnly === true,
       category,
       choices,

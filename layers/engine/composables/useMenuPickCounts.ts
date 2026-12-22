@@ -3,28 +3,14 @@ import { useNuxtApp, useState } from '#imports'
 import type { ProductOrderCount } from '#engine/utils/menuPicks'
 import { reportError } from '#engine/utils/reportError'
 import { useAuthStore } from '#engine/stores/auth'
-import { useGqlQuery } from './useGqlQuery'
 
 /*
- * What the row at the top of the menu is made of (utils/menuPicks.ts decides what it shows):
+ * The signed-in customer's own products, for their row at the top of the menu (utils/menuPicks.ts decides what it
+ * shows). Client only (the session lives in the browser), loaded once per customer and kept in `useState`, forgotten
+ * on sign-out. Null until loaded.
  *
- *   - `popular`, the most ordered products, the same for every visitor: asked with the page, so the row is in the
- *     server's HTML and nothing moves when the page hydrates.
- *   - `mine`, the signed-in customer's own products: client only (the session lives in the browser), loaded once per
- *     customer and kept in `useState`, forgotten on sign-out. Null until loaded; the row shows the popular products
- *     meanwhile, then switches in place.
- *
- * A failed load of either shows less (the row is a shortcut, never in the way) and is reported.
+ * A failed load shows no row (it is a shortcut, never in the way) and is reported.
  */
-
-const POPULAR_PRODUCTS = /* GraphQL */ `
-  query PopularProducts {
-    popularProducts {
-      productId
-      orderCount
-    }
-  }
-`
 
 const MY_ORDERED_PRODUCTS = /* GraphQL */ `
   query MyOrderedProducts {
@@ -42,10 +28,9 @@ interface LoadedCounts {
 
 export interface MenuPickCounts {
   mine: ComputedRef<ProductOrderCount[] | null>
-  popular: ComputedRef<ProductOrderCount[]>
 }
 
-export async function useMenuPickCounts(): Promise<MenuPickCounts> {
+export function useMenuPickCounts(): MenuPickCounts {
   const authStore = useAuthStore()
   const { $gqlFetch } = useNuxtApp()
   const loaded = useState<LoadedCounts | null>('menu-picks-mine', () => null)
@@ -74,18 +59,11 @@ export async function useMenuPickCounts(): Promise<MenuPickCounts> {
     { immediate: true },
   )
 
-  const { data } = await useGqlQuery<{ popularProducts: ProductOrderCount[] }>(
-    POPULAR_PRODUCTS,
-    {},
-    { immediate: true, cache: true },
-  )
-
   return {
     mine: computed(() =>
       loaded.value !== null && loaded.value.userId === authStore.user?.id
         ? loaded.value.counts
         : null,
     ),
-    popular: computed(() => data.value?.popularProducts ?? []),
   }
 }

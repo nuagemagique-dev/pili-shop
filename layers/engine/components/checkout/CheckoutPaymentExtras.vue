@@ -523,6 +523,7 @@ const EXTRA_PRODUCT_FIELDS = `
     isVisible
     isAvailable
     isDiscountable
+    takeawayPrice
     isLunchOnly
     category {
         id

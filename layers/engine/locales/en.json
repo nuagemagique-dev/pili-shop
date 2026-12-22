@@ -123,6 +123,7 @@
     "yes": "Yes",
     "no": "No",
     "pickupDiscountBadge": "{rate}% off for pickup",
+    "takeawayPriceBadge": "{price} for pickup",
     "restaurantClosed": "The restaurant is currently closed.",
     "restaurantClosedDetails": "You can browse the menu, but ordering is unavailable.",
     "onlineOrderingOff": "Online ordering is unavailable at the moment.",
@@ -137,9 +138,9 @@
     "loadFailed": "We couldn't load the menu.",
     "productLoadFailed": "We couldn't load this product.",
     "picks": {
+      "featured": "Featured",
       "favorites": "Your favourites",
-      "ordered": "Ordered before",
-      "popular": "Most ordered"
+      "ordered": "Ordered before"
     }
   },
   "days": {},

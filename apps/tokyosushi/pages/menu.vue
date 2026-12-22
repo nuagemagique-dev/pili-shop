@@ -299,8 +299,13 @@
 
       <!-- Products Grid -->
       <section v-else class="max-w-7xl mx-auto px-0 sm:px-4 py-4 space-y-12">
-        <!-- The customer's own products, or the most ordered ones (engine, utils/menuPicks.ts) -->
-        <MenuPicksRow v-if="menuPicks" :picks="menuPicks" :grid-class="productGridClass">
+        <!-- The products put forward, then the customer's own ones (engine, utils/menuPicks.ts) -->
+        <MenuPicksRow
+          v-for="(picks, rowIdx) in menuPicks"
+          :key="picks.kind"
+          :picks="picks"
+          :grid-class="productGridClass"
+        >
           <template #heading="{ title, headingId }">
             <div class="flex items-center gap-3 ml-0 sm:ml-4">
               <span class="text-primary-300/40 text-2xl leading-none font-light" aria-hidden="true"
@@ -320,7 +325,7 @@
           <template #card="{ product, index }">
             <ProductCard
               in-picks
-              :index="index"
+              :index="(picksOffsets[rowIdx] ?? 0) + index"
               :product="product"
               :ordering-disabled="!isCartAddAvailable"
               @open-product-modal="openModal(product.id)"
@@ -448,7 +453,7 @@ import { useHaptics } from '#engine/composables/useHaptics'
 import MenuAllergenNotice from '#engine/components/menu/MenuAllergenNotice.vue'
 import MenuPicksRow from '#engine/components/menu/MenuPicksRow.vue'
 import { useMenuPickCounts } from '#engine/composables/useMenuPickCounts'
-import { pickMenuRow } from '#engine/utils/menuPicks'
+import { pickMenuRows } from '#engine/utils/menuPicks'
 import { whenIdle } from '#engine/utils/whenIdle'
 import { useMenuCategoryScrollspy } from '#engine/composables/useMenuCategoryScrollspy'
 import { useStickyTopOffset } from '#engine/composables/useStickyTopOffset'
@@ -545,6 +550,8 @@ const PRODUCT_CATEGORIES = /* GraphQL */ `
         isSpicy
         isVegetarian
         isDiscountable
+        takeawayPrice
+        isFeatured
         choices {
           id
         }
@@ -593,14 +600,13 @@ const [
     pending: categoriesPending,
     refresh: refetchCategories,
   },
-  pickCounts,
 ] = await Promise.all([
   useOrderingAvailability(),
   useGqlQuery<{
     productCategories: ProductCategory[]
   }>(PRODUCT_CATEGORIES, {}, { immediate: true, cache: true }),
-  useMenuPickCounts(),
 ])
+const pickCounts = useMenuPickCounts()
 const isCartAddAvailable = computed(() => !isOrderingDisabled.value)
 
 /**
@@ -621,6 +627,8 @@ const SUB_PRODUCT_UPDATED = /* GraphQL */ `
       isSpicy
       isVegetarian
       isDiscountable
+      takeawayPrice
+      isFeatured
     }
   }
 `
@@ -713,18 +721,19 @@ const displayedCategories = computed<ProductCategory[]>(() =>
 const productGridClass =
   'grid grid-cols-2 gap-3 sm:gap-5 justify-center sm:grid-cols-3 sm:justify-start md:[grid-template-columns:repeat(auto-fit,minmax(auto,185px))]'
 
-// The row at the top: the whole menu only, not while a search or a diet filter narrows it.
+// The rows at the top: the whole menu only, not while a search or a diet filter narrows it.
 const menuPicks = computed(() =>
   debouncedSearchValue.value.trim() || activeFilters.value.size > 0
-    ? null
-    : pickMenuRow({
-        mine: pickCounts.mine.value,
-        popular: pickCounts.popular.value,
-        products: allProducts.value,
-      }),
+    ? []
+    : pickMenuRows({ mine: pickCounts.mine.value, products: allProducts.value }),
 )
-// The row's cards come first on the page, the categories' after them.
-const picksCount = computed(() => menuPicks.value?.products.length ?? 0)
+// The rows' cards come first on the page, the categories' after them.
+const picksCount = computed(() =>
+  menuPicks.value.reduce((count, picks) => count + picks.products.length, 0),
+)
+const picksOffsets = computed(() =>
+  categoryCardOffsets(menuPicks.value.map((picks) => picks.products.length)),
+)
 
 // Where each category starts on the page: a card's image priority follows its place on the page, not in its category (see utils/menuImagePriority.ts).
 const cardOffsets = computed(() =>
