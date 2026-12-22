@@ -44,6 +44,8 @@ export interface Product {
   imageUpdatedAt?: string | null
   isAvailable: boolean
   isDiscountable: boolean
+  /** Put forward by the restaurant (dashboard): shown at the top of the menu. Only the menu query asks for it. */
+  isFeatured?: boolean
   isHalal: boolean
   isLunchOnly: boolean
   isSpicy: boolean

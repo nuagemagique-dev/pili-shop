@@ -141,7 +141,14 @@ function createOrder(context: RequestContext, args: Record<string, unknown>) {
 export const operations: Operations = {
   queries: {
     restaurantConfig: ({ state }) => restaurantConfigFor(state.scenario.restaurant, state.brand),
-    productCategories: ({ state }) => state.catalog,
+    productCategories: ({ state }) =>
+      state.catalog.map((category) => ({
+        ...category,
+        products: category.products.map((product) => ({
+          ...product,
+          isFeatured: state.scenario.featuredProducts.includes(product.id),
+        })),
+      })),
     productCategoryBySlug: ({ state }, { slug }) =>
       state.catalog.find((category) => category.slug === slug) ?? null,
     product: ({ state }, { id }) => findProduct(state.catalog, strArg(id)) ?? null,
@@ -185,8 +192,6 @@ export const operations: Operations = {
         .slice(0, typeof first === 'number' ? first : 12)
         .map(({ productId, orderCount }) => ({ productId, orderCount }))
     },
-    popularProducts: ({ state }, { first }) =>
-      state.scenario.popularProducts.slice(0, typeof first === 'number' ? first : 8),
     myOrder: (context, { id }) => {
       requireAuth(context)
       const order = context.state.orders.get(strArg(id))

@@ -137,9 +137,9 @@
     "loadFailed": "Impossible de charger le menu.",
     "productLoadFailed": "Impossible de charger ce produit.",
     "picks": {
+      "featured": "À la une",
       "favorites": "Vos favoris",
-      "ordered": "Déjà commandés",
-      "popular": "Les plus commandés"
+      "ordered": "Déjà commandés"
     }
   },
   "days": {},

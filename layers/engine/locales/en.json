@@ -137,9 +137,9 @@
     "loadFailed": "We couldn't load the menu.",
     "productLoadFailed": "We couldn't load this product.",
     "picks": {
+      "featured": "Featured",
       "favorites": "Your favourites",
-      "ordered": "Ordered before",
-      "popular": "Most ordered"
+      "ordered": "Ordered before"
     }
   },
   "days": {},

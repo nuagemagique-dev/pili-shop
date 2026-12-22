@@ -1,12 +1,11 @@
-// useMenuPickCounts: what the row at the top of the menu is made of, the most ordered products for everyone and the
-// signed-in customer's own. The GraphQL transport and the error reporter are the boundaries; the auth store, useState
-// and useAsyncData are real.
+// useMenuPickCounts: the signed-in customer's own products, for their row at the top of the menu. The GraphQL transport
+// and the error reporter are the boundaries; the auth store and useState are real.
 // Run: `vp test run layers/engine/composables/useMenuPickCounts.nuxt.test.ts`.
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { flushPromises } from '@vue/test-utils'
 import { makeUser } from '../../../test/fixtures/auth'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
-import { clearNuxtData, useState } from '#imports'
+import { useState } from '#imports'
 import { defineComponent, h } from 'vue'
 
 const gqlFetch = vi.hoisted(() => vi.fn())
@@ -21,31 +20,25 @@ mockNuxtImport('useNuxtApp', async (original) => {
 const { useMenuPickCounts } = await import('./useMenuPickCounts')
 const { useAuthStore } = await import('#engine/stores/auth')
 
-const POPULAR = [
-  { productId: 'p1', orderCount: 40 },
-  { productId: 'p2', orderCount: 30 },
-]
 const MINE = [
   { productId: 'm1', orderCount: 3 },
   { productId: 'm2', orderCount: 1 },
 ]
 
-/** Answers each query with its own data; `mine` gives the customer's answer, to control when (and whether) it lands. */
+/** `mine` gives the customer's answer, to control when (and whether) it lands. */
 const answer = (mine: () => unknown = () => Promise.resolve({ myOrderedProducts: MINE })) => {
-  gqlFetch.mockImplementation((query: string) =>
-    query.includes('popularProducts') ? Promise.resolve({ popularProducts: POPULAR }) : mine(),
-  )
+  gqlFetch.mockImplementation(mine)
 }
 
-type Counts = Awaited<ReturnType<typeof useMenuPickCounts>>
+type Counts = ReturnType<typeof useMenuPickCounts>
 
-/** Runs the composable in a real component setup (useGqlQuery needs one) and waits for the suspense to resolve. */
+/** Runs the composable in a real component setup. */
 async function mountCounts(): Promise<Counts> {
   let result!: Counts
   await mountSuspended(
     defineComponent({
-      async setup() {
-        result = await useMenuPickCounts()
+      setup() {
+        result = useMenuPickCounts()
         return () => h('div')
       },
     }),
@@ -59,18 +52,16 @@ const myQueries = () =>
 beforeEach(() => {
   // The app's own Pinia: the composable runs in a component of the Nuxt app (mountSuspended), which injects it.
   useAuthStore().clearUser()
-  clearNuxtData()
   useState('menu-picks-mine').value = null
   gqlFetch.mockReset()
   reportError.mockReset()
 })
 
 describe('useMenuPickCounts', () => {
-  it('gives everyone the most ordered products, and asks nothing about a visitor', async () => {
+  it('asks nothing about a visitor', async () => {
     answer()
-    const { mine, popular } = await mountCounts()
+    const { mine } = await mountCounts()
     await flushPromises()
-    expect(popular.value).toEqual(POPULAR)
     expect(mine.value).toBeNull()
     expect(myQueries()).toBe(0)
   })
@@ -129,16 +120,9 @@ describe('useMenuPickCounts', () => {
     useAuthStore().setUser(makeUser({ id: 'u1' }))
     const failure = new Error('network down')
     answer(() => Promise.reject(failure))
-    const { mine, popular } = await mountCounts()
+    const { mine } = await mountCounts()
     await flushPromises()
     expect(mine.value).toBeNull()
-    expect(popular.value).toEqual(POPULAR)
     expect(reportError).toHaveBeenCalledWith(failure, 'useMenuPickCounts.load')
-  })
-
-  it('shows no popular products when they could not be loaded', async () => {
-    gqlFetch.mockRejectedValue(new Error('network down'))
-    const { popular } = await mountCounts()
-    expect(popular.value).toEqual([])
   })
 })

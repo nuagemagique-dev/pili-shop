@@ -7,20 +7,20 @@ import { expect, test } from '../../../layers/engine/e2e/support/test'
 import type { Locator } from '@playwright/test'
 
 /*
- * The row at the top of the menu (engine components/menu/MenuPicksRow.vue, utils/menuPicks.ts): the most ordered
- * products for a visitor, the customer's own once they have ordered. French UI, desktop, mock API (the counts come
- * from the scenario and the seeded orders).
+ * The rows at the top of the menu (engine components/menu/MenuPicksRow.vue, utils/menuPicks.ts): the products put
+ * forward for everyone, then the customer's own once they have ordered. French UI, desktop, mock API (the featured
+ * products come from the scenario, the customer's from the seeded orders).
  */
 
 test.beforeEach(({ backend }) => {
   test.skip(!backend.isMock, 'needs the mock API')
 })
 
-const POPULAR = [
-  { productId: 'p-teriyaki', orderCount: 40 },
-  { productId: 'p-toro', orderCount: 35 }, // sold out in the mock catalog: never shown
-  { productId: 'p-edamame', orderCount: 30 },
-  { productId: 'p-mochi', orderCount: 20 },
+const FEATURED = [
+  'p-teriyaki',
+  'p-toro', // sold out in the mock catalog: never shown
+  'p-edamame',
+  'p-mochi',
 ]
 
 /** A collected, paid order of these plain products, two days ago. */
@@ -33,11 +33,11 @@ const collected = (...productIds: string[]): SeedOrderInput => ({
 })
 
 test.describe('the row at the top of the menu', () => {
-  test('shows a visitor the most ordered products on sale, in the server HTML, not while searching', async ({
+  test('shows a visitor the featured products on sale, in the server HTML, not while searching', async ({
     page,
     backend,
   }) => {
-    await backend.mock.scenario({ popularProducts: POPULAR })
+    await backend.mock.scenario({ featuredProducts: FEATURED })
 
     // Rendered by the server: the row is there before any script runs, so nothing below it moves.
     const html = await (await page.request.get('/fr/menu')).text()
@@ -47,12 +47,12 @@ test.describe('the row at the top of the menu', () => {
     await waitForNuxtHydration(page)
     await dismissCookieConsent(page)
     const row = page.getByTestId('menu-picks')
-    await expect(row).toHaveAttribute('data-kind', 'popular')
-    await expect(row.getByRole('heading', { name: 'Les plus commandés' })).toBeVisible()
+    await expect(row).toHaveAttribute('data-kind', 'featured')
+    await expect(row.getByRole('heading', { name: 'À la une' })).toBeVisible()
     const cards = row.getByTestId('menu-picks-card')
     await expect(cards).toHaveCount(3)
-    await expect(cards.nth(0)).toContainText('Poulet teriyaki')
-    await expect(cards.nth(1)).toContainText('Edamame')
+    await expect(row).toContainText('Poulet teriyaki')
+    await expect(row).toContainText('Edamame')
     await expect(row).not.toContainText('Toro')
 
     // The products stay in their categories too.
@@ -66,23 +66,33 @@ test.describe('the row at the top of the menu', () => {
     await expect(page.getByTestId('menu-picks')).toBeVisible()
   })
 
-  test('shows no row when there are not two products to show', async ({ page, backend }) => {
-    await backend.mock.scenario({ popularProducts: [{ productId: 'p-edamame', orderCount: 3 }] })
+  test('shows one featured product alone, and no row when there is none', async ({
+    page,
+    backend,
+  }) => {
+    await backend.mock.scenario({ featuredProducts: ['p-edamame'] })
+    await page.goto('/fr/menu')
+    await waitForNuxtHydration(page)
+    await expect(page.getByTestId('menu-picks-card')).toHaveCount(1)
+
+    await backend.mock.scenario({ featuredProducts: [] })
     await page.goto('/fr/menu')
     await waitForNuxtHydration(page)
     await expect(page.getByTestId('product-card').first()).toBeVisible()
     await expect(page.getByTestId('menu-picks')).toHaveCount(0)
   })
 
-  test('shows a returning customer their own products: "Déjà commandés", then "Vos favoris"', async ({
+  test('shows a returning customer their own products under the featured ones: "Déjà commandés", then "Vos favoris"', async ({
     authenticatedPage: page,
     backend,
   }) => {
-    await backend.mock.scenario({ popularProducts: POPULAR })
+    await backend.mock.scenario({ featuredProducts: FEATURED })
     await backend.seedOrder(collected('p-miso', 'p-cola'))
 
     await page.goto('/fr/menu')
-    const row = page.getByTestId('menu-picks')
+    await expect(page.getByTestId('menu-picks')).toHaveCount(2)
+    await expect(page.getByTestId('menu-picks').first()).toHaveAttribute('data-kind', 'featured')
+    const row = page.getByTestId('menu-picks').nth(1)
     await expect(row).toHaveAttribute('data-kind', 'ordered')
     await expect(row.getByRole('heading', { name: 'Déjà commandés' })).toBeVisible()
     await expect(row.getByTestId('menu-picks-card')).toHaveCount(2)
@@ -101,7 +111,7 @@ test.describe('the row at the top of the menu', () => {
     page,
     backend,
   }) => {
-    await backend.mock.scenario({ popularProducts: POPULAR })
+    await backend.mock.scenario({ featuredProducts: FEATURED })
     const picksCards = page.getByTestId('menu-picks-card')
     const box = async (card: Locator) => {
       const b = await card.boundingBox()
@@ -133,7 +143,7 @@ test.describe('the row at the top of the menu', () => {
   })
 
   test('adds a product to the cart from the row', async ({ page, backend }) => {
-    await backend.mock.scenario({ popularProducts: POPULAR })
+    await backend.mock.scenario({ featuredProducts: FEATURED })
     await page.goto('/fr/menu')
     await waitForNuxtHydration(page)
     await dismissCookieConsent(page)
