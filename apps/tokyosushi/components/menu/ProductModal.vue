@@ -89,7 +89,14 @@
               {{ $t('menu.lunchOnly') }}
             </span>
             <span
-              v-if="p.isDiscountable"
+              v-if="p.takeawayPrice"
+              data-testid="takeaway-price-badge"
+              class="px-3 py-1 bg-emerald-50 text-emerald-700 text-sm rounded-full border border-emerald-200"
+            >
+              {{ $t('menu.takeawayPriceBadge', { price: formatCents(toCents(p.takeawayPrice)) }) }}
+            </span>
+            <span
+              v-else-if="p.isDiscountable"
               class="px-3 py-1 bg-emerald-50 text-emerald-700 text-sm rounded-full border border-emerald-200"
             >
               {{ $t('menu.pickupDiscountBadge', policyParams) }}
@@ -320,6 +327,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
       isSpicy
       isVegetarian
       isDiscountable
+      takeawayPrice
       pieceCount
       code
       category {

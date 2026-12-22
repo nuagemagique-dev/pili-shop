@@ -144,6 +144,23 @@ test('the persisted line is slim: identity, selections and a minimal snapshot', 
   )
 })
 
+test('an own takeaway price survives the round trip; without one the snapshot does not mention it', () => {
+  const roundTrip = (product) =>
+    migratePersistedCart(JSON.parse(serializeCartState({ products: [v1Line(product, 1, [])] })), 99)
+      .state.products[0].product
+  assert.equal(roundTrip({ ...tea(), takeawayPrice: '95' }).takeawayPrice, '95.00')
+  for (const takeawayPrice of [null, undefined]) {
+    const line = toPersistedLine(v1Line({ ...tea(), takeawayPrice }, 1, []))
+    assert.ok(!('takeawayPriceCents' in line.snapshot))
+    assert.equal(roundTrip({ ...tea(), takeawayPrice }).takeawayPrice, undefined)
+  }
+  // A damaged value is ignored, the line stays.
+  const damaged = toPersistedLine(v1Line(tea(), 1, []))
+  damaged.snapshot.takeawayPriceCents = '95'
+  const [line] = migratePersistedCart({ version: 2, products: [damaged] }, 99).state.products
+  assert.equal(line.product.takeawayPrice, undefined)
+})
+
 test('a slim line renders and prices exactly like the whole one', () => {
   const lines = [
     v1Line(wholeProduct(), 2, [
