@@ -101,7 +101,7 @@
             <h3 class="text-lg font-semibold text-neutral-900 mb-2">
               {{ $t('menu.description') }}
             </h3>
-            <p class="text-neutral-600 text-sm">{{ p.description }}</p>
+            <p class="text-neutral-600 text-sm whitespace-pre-line">{{ p.description }}</p>
           </div>
 
           <!-- Choice Selection -->

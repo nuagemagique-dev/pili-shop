@@ -161,7 +161,10 @@
           </div>
 
           <!-- Description -->
-          <p v-if="p.description" class="text-sm leading-relaxed text-ygf-black/70">
+          <p
+            v-if="p.description"
+            class="text-sm leading-relaxed whitespace-pre-line text-ygf-black/70"
+          >
             {{ p.description }}
           </p>
         </div>
