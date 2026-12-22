@@ -4,7 +4,8 @@ import type { CouponRule } from './types.ts'
 
 /*
  * `quoteOrder` / `createOrder` pricing, a mirror of the engine's utils/pricing.ts + cartTotals.ts and of tsb-service's
- * order_quote.go / order_pricing.go: goods, pickup discount (10 % of the discountable goods from 20,00), delivery fee by
+ * order_quote.go / order_pricing.go: goods, pickup discount (10 % of the discountable goods from 20,00,
+ * or the difference with the product's own takeaway price), delivery fee by
  * distance, coupon, 0,30 online fee, total rounded to 0,10. Each discount is snapped to the 0,10 step on its own, the two
  * together never exceed the basket (scaled down proportionally), and the online fee is added after the clamp, as
  * `OrderTotal` does. Everything in cents inside, decimal strings out.
@@ -51,7 +52,7 @@ function priceLine(catalog: MockCategory[], item: QuoteItemInput) {
       selections: [],
       issues: [{ code: 'PRODUCT_NOT_FOUND', currentPrice: null }],
     }
-    return { line, totalCents: 0, discountableCents: 0 }
+    return { line, totalCents: 0, discountableCents: 0, takeawaySavingCents: 0 }
   }
   const issues: PricedLine['issues'] = []
   if (!product.isAvailable)
@@ -95,7 +96,16 @@ function priceLine(catalog: MockCategory[], item: QuoteItemInput) {
     selections,
     issues,
   }
-  return { line, totalCents, discountableCents: product.isDiscountable ? totalCents : 0 }
+  // Its own takeaway price replaces the percentage, whatever the basket.
+  const ownTakeawayPrice = product.takeawayPrice !== null
+  return {
+    line,
+    totalCents,
+    discountableCents: product.isDiscountable && !ownTakeawayPrice ? totalCents : 0,
+    takeawaySavingCents: ownTakeawayPrice
+      ? Math.max(toCents(product.price) - toCents(product.takeawayPrice ?? 0), 0) * item.quantity
+      : 0,
+  }
 }
 
 /** Discount of a coupon on a goods subtotal (cents), or the refusal code. */
@@ -123,6 +133,7 @@ export function quote(context: QuoteContext, input: QuoteInput) {
   const priced = (input.items ?? []).map((item) => priceLine(context.catalog, item))
   const subtotal = priced.reduce((sum, entry) => sum + entry.totalCents, 0)
   const discountable = priced.reduce((sum, entry) => sum + entry.discountableCents, 0)
+  const takeawaySaving = priced.reduce((sum, entry) => sum + entry.takeawaySavingCents, 0)
   const issues: { code: string; minimum: string | null }[] = []
   const isDelivery = input.orderType === 'DELIVERY'
 
@@ -150,10 +161,11 @@ export function quote(context: QuoteContext, input: QuoteInput) {
   // Round half up to the step (the backend's RoundToNearest10Cents, for amounts that are never negative).
   const snap = (cents: number): number => Math.round(cents / step) * step
 
-  let pickupDiscount =
-    !isDelivery && subtotal >= POLICY_CENTS.pickupDiscountMinimum
-      ? snap(Math.round((discountable * POLICY_CENTS.pickupDiscountRateBp) / 10_000))
+  const rateDiscount =
+    subtotal >= POLICY_CENTS.pickupDiscountMinimum
+      ? Math.round((discountable * POLICY_CENTS.pickupDiscountRateBp) / 10_000)
       : 0
+  let pickupDiscount = isDelivery ? 0 : snap(takeawaySaving + rateDiscount)
 
   let coupon: { code: string; valid: boolean; errorCode: string | null } | null = null
   let couponDiscount = 0

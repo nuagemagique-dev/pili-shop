@@ -45,6 +45,7 @@ export interface MockProduct {
   isVegetarian: boolean
   isDiscountable: boolean
   isFeatured: boolean
+  takeawayPrice: string | null
   imageUpdatedAt: string | null
   categoryId: string
   category: MockCategoryRef
@@ -112,6 +113,7 @@ function buildProduct(category: MockCategoryRef, spec: ProductSpec): MockProduct
     isVegetarian: false,
     isDiscountable: true,
     isFeatured: false,
+    takeawayPrice: null,
     imageUpdatedAt: '2026-11-27T10:00:00Z',
     ...rest,
     categoryId: category.id,

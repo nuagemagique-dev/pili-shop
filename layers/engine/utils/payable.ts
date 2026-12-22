@@ -1,5 +1,5 @@
 import type { OrderingPolicy } from './orderingPolicy.ts'
-import { roundCentsToStep } from './money.ts'
+import { type MoneyLike, roundCentsToStep, toCents } from './money.ts'
 
 /*
  * The amount the customer is actually charged, in integer cents. Mirror of what the backend
@@ -49,30 +49,55 @@ export function amountToMinimumCents(subtotalCents: number, minimumCents: number
   return Math.max(minimumCents - subtotalCents, 0)
 }
 
+/** A cart line, as the takeaway discount reads it. */
+export interface PickupDiscountLine {
+  totalCents: number
+  isDiscountable: boolean
+  /** What the product's own takeaway price saves on the line (`takeawaySavingCents`); null or absent: it has none. */
+  takeawaySavingCents?: number | null
+}
+
+/**
+ * What a product's own takeaway price takes off a line of a pickup order, or null when the product has none (then the
+ * ordinary pickup discount applies). A price at or under the takeaway price saves nothing, never a negative amount.
+ */
+export function takeawaySavingCents(
+  product: { price: MoneyLike; takeawayPrice?: string | null },
+  quantity: number,
+): number | null {
+  const { price, takeawayPrice } = product
+  if (takeawayPrice === null || takeawayPrice === undefined || takeawayPrice === '') return null
+  return Math.max(toCents(price) - toCents(takeawayPrice), 0) * quantity
+}
+
 /**
  * The takeaway discount in integer cents, exactly like the backend (`resolver/order_pricing.go`): pickup only,
  * the basket (goods + delivery fee, none for pickup) at least `policy.pickupDiscountMinimumCents`, then
  * `policy.pickupDiscountRateBp` of the line totals of the DISCOUNTABLE products only, the sum rounded to the cent
  * (half up, as decimal.Round(0)) and then snapped to the rounding step (`pkg/money.RoundToNearest10Cents`).
+ * A product with its own takeaway price saves the difference with its price instead, whatever the basket, and never the
+ * percentage on top.
  * All in integers: the float version (160.45 € × 0.1 = 16.045000000000002 → 16.00) disagreed with the backend's
  * exact 16.10 €.
  */
 export function pickupDiscountCents(
-  lines: { totalCents: number; isDiscountable: boolean }[],
+  lines: PickupDiscountLine[],
   subtotalCents: number,
   policy: Pick<
     OrderingPolicy,
     'pickupDiscountMinimumCents' | 'pickupDiscountRateBp' | 'totalRoundingStepCents'
   >,
 ): number {
-  if (subtotalCents < policy.pickupDiscountMinimumCents) return 0
-  const discountableCents = lines.reduce(
-    (sum, line) => (line.isDiscountable ? sum + line.totalCents : sum),
-    0,
-  )
+  const rateApplies = subtotalCents >= policy.pickupDiscountMinimumCents
+  let savingCents = 0
+  let discountableCents = 0
+  for (const line of lines) {
+    if (typeof line.takeawaySavingCents === 'number') savingCents += line.takeawaySavingCents
+    else if (line.isDiscountable && rateApplies) discountableCents += line.totalCents
+  }
   // Basis points of an integer number of cents: round half up to the cent.
   const discountCents = Math.floor(
     (discountableCents * policy.pickupDiscountRateBp + 5_000) / 10_000,
   )
-  return roundCentsToStep(discountCents, policy.totalRoundingStepCents)
+  return roundCentsToStep(savingCents + discountCents, policy.totalRoundingStepCents)
 }

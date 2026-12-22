@@ -2,7 +2,12 @@
 // (CreateOrder) and `internal/api/graphql/resolver/order.go` (discount clamp).
 // Run: `vp test run layers/engine/utils/payable.test.mjs`.
 
-import { amountToMinimumCents, computePayableCents, pickupDiscountCents } from './payable.ts'
+import {
+  amountToMinimumCents,
+  computePayableCents,
+  pickupDiscountCents,
+  takeawaySavingCents,
+} from './payable.ts'
 import assert from 'node:assert/strict'
 import { DEFAULT_ORDERING_POLICY as policy } from './orderingPolicy.ts'
 import { roundCentsToNearest10 } from './money.ts'
@@ -186,4 +191,31 @@ test('pickupDiscountCents: 160,45 € gives 16,10 € like the backend (the floa
     pickupDiscountCents([{ totalCents: 2445, isDiscountable: true }], 2445, policy),
     250,
   )
+})
+
+test('takeawaySavingCents: null without an own takeaway price, else the difference times the quantity', () => {
+  for (const takeawayPrice of [undefined, null, ''])
+    assert.strictEqual(takeawaySavingCents({ price: '98', takeawayPrice }, 2), null)
+  assert.strictEqual(takeawaySavingCents({ price: '98', takeawayPrice: '95' }, 1), 300)
+  assert.strictEqual(takeawaySavingCents({ price: '98.00', takeawayPrice: '95.00' }, 3), 900)
+  // The price was lowered under the takeaway price since: nothing, never a negative discount.
+  assert.strictEqual(takeawaySavingCents({ price: '90', takeawayPrice: '95' }, 2), 0)
+})
+
+test('pickupDiscountCents: an own takeaway price replaces the percentage, whatever the basket', () => {
+  const own = (totalCents, saving, isDiscountable) => ({
+    totalCents,
+    isDiscountable,
+    takeawaySavingCents: saving,
+  })
+  // 98 € / 95 €: 3 € off, discountable or not.
+  assert.strictEqual(pickupDiscountCents([own(9800, 300, false)], 9800, policy), 300)
+  assert.strictEqual(pickupDiscountCents([own(9800, 300, true)], 9800, policy), 300)
+  // Under the 20 € basket it still applies.
+  assert.strictEqual(pickupDiscountCents([own(1000, 100, true)], 1000, policy), 100)
+  // A saving of 0 (a takeaway price equal to the price) does not fall back on the 10 %.
+  assert.strictEqual(pickupDiscountCents([own(9800, 0, true)], 9800, policy), 0)
+  // The other lines keep their 10 %: 3,00 + 2,50. Null is a line without its own price.
+  const other = { totalCents: 2500, isDiscountable: true, takeawaySavingCents: null }
+  assert.strictEqual(pickupDiscountCents([own(9800, 300, true), other], 12300, policy), 550)
 })

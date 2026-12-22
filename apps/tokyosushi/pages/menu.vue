@@ -550,6 +550,7 @@ const PRODUCT_CATEGORIES = /* GraphQL */ `
         isSpicy
         isVegetarian
         isDiscountable
+        takeawayPrice
         isFeatured
         choices {
           id
@@ -626,6 +627,7 @@ const SUB_PRODUCT_UPDATED = /* GraphQL */ `
       isSpicy
       isVegetarian
       isDiscountable
+      takeawayPrice
       isFeatured
     }
   }

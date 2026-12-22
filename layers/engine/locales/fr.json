@@ -123,6 +123,7 @@
     "yes": "Oui",
     "no": "Non",
     "pickupDiscountBadge": "-{rate} % à emporter",
+    "takeawayPriceBadge": "{price} à emporter",
     "restaurantClosed": "Le restaurant est actuellement fermé.",
     "restaurantClosedDetails": "Vous pouvez consulter le menu, mais les commandes ne sont pas disponibles.",
     "onlineOrderingOff": "La commande en ligne est momentanément indisponible.",

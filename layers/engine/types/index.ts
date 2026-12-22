@@ -54,6 +54,8 @@ export interface Product {
   pieceCount: number | null
   price: string
   slug: string
+  /** The product's own price on a pickup order, instead of the pickup discount; null or absent: none. */
+  takeawayPrice?: string | null
 
   description: string | null
   name: string
