@@ -1,7 +1,7 @@
 <template>
   <!--
-    The row at the top of the menu: the customer's own products ("Vos favoris", "Déjà commandés") or the most ordered
-    ones (utils/menuPicks.ts decides). The brand's own cards (`card` slot) under a heading the brand can restyle
+    A row at the top of the menu: the products the restaurant puts forward ("À la une") or the customer's own ones
+    ("Vos favoris", "Déjà commandés"); utils/menuPicks.ts decides. The brand's own cards (`card` slot) under a heading the brand can restyle
     (`heading` slot), in a grid the brand passes as `gridClass` so the row looks like one of its categories.
   -->
   <section
@@ -42,7 +42,7 @@ const headingId = useId()
 
 const title = computed(() => t(`menu.picks.${picks.kind}`))
 
-// One "shown" per kind and page view: a signed-in customer's row switches from the popular products to their own.
+// One "shown" per kind and page view: a customer's row may switch from "ordered" to "favorites".
 const tracked = new Set<string>()
 watch(
   () => picks.kind,
