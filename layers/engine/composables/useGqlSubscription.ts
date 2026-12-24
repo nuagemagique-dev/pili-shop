@@ -157,6 +157,31 @@ const isWebSocket = (socket: unknown): socket is WebSocket =>
   'close' in socket &&
   typeof socket.close === 'function'
 
+/*
+ * graphql-ws builds the socket in an async function nobody awaits: when the WebSocket constructor throws (seen with a
+ * script that replaces it, Sentry YGFLIEGE-CORE-7), the error is an unhandled rejection and the subscriptions wait for
+ * ever. This stand-in for the refused socket hands the error to `onerror` instead, so graphql-ws passes it to every
+ * subscription. It does not retry (only a closed socket is retried); recycleClient() starts over with a new client.
+ */
+const refusedSocket = (error: unknown) => {
+  // Nothing else is needed: graphql-ws only sends on or closes a socket that opened.
+  const socket: { onerror: ((error: unknown) => void) | null } = { onerror: null }
+  // graphql-ws sets its handlers right after the constructor returned.
+  queueMicrotask(() => socket.onerror?.(error))
+  return socket
+}
+
+const guardedWebSocket = () =>
+  new Proxy(WebSocket, {
+    construct: (Socket, args: ConstructorParameters<typeof WebSocket>) => {
+      try {
+        return new Socket(...args)
+      } catch (error) {
+        return refusedSocket(error)
+      }
+    },
+  })
+
 const getWsClient = (): Promise<Client> => {
   if (wsClient) return Promise.resolve(wsClient)
   wsClientPromise ??= Promise.all([
@@ -177,6 +202,7 @@ const getWsClient = (): Promise<Client> => {
 
     const client = createClient({
       url: cfg.public.graphqlWs,
+      webSocketImpl: guardedWebSocket(),
       connectionParams: async () => {
         const token = await getAccessToken()
         return token !== null && token !== '' ? { Authorization: `Bearer ${token}` } : {}
