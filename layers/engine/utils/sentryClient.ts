@@ -88,8 +88,14 @@ export const networkNoise = [
  * throws. YGFLIEGE-CORE-5 "Stylesheet append timeout": an iOS in-app browser (WKWebView) whose injected script logs
  * objects to the console and rejects a promise of its own; the message is in neither the shop nor its dependencies,
  * and the only stack frame is the SDK's own wrapper.
+ * TSB-CORE-12 "WKWebView API client did not respond to this postMessage": DuckDuckGo on iOS, no stack trace. An injected
+ * script asked the browser app something and got no reply. The shop never talks to a native app, and the message is in
+ * neither its code nor its dependencies.
  */
-export const injectedNoise = [/^(?:Error: )?Stylesheet append timeout$/u]
+export const injectedNoise = [
+  /^(?:Error: )?Stylesheet append timeout$/u,
+  /^(?:Error: )?WKWebView API client did not respond to this postMessage\.?$/u,
+]
 
 /** Scripts of browser extensions: an error whose stack points there came from an extension, not from the shop. */
 export const extensionUrls = [
