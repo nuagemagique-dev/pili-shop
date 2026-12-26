@@ -280,8 +280,17 @@ describe('injected noise', () => {
     expect(injectedNoise.some((p) => p.test('Error: Stylesheet append timeout'))).toBe(true)
   })
 
+  it('matches the unanswered native message of an iOS browser (TSB-CORE-12)', () => {
+    const message = 'WKWebView API client did not respond to this postMessage'
+    expect(injectedNoise.some((p) => p.test(message))).toBe(true)
+    expect(injectedNoise.some((p) => p.test(`Error: ${message}`))).toBe(true)
+  })
+
   it('does not match other errors', () => {
     expect(injectedNoise.some((p) => p.test('Stylesheet failed to load: /_nuxt/a.css'))).toBe(false)
+    expect(injectedNoise.some((p) => p.test("Failed to execute 'postMessage' on 'Window'"))).toBe(
+      false,
+    )
   })
 })
 
