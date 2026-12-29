@@ -117,7 +117,7 @@
       <div v-if="order" class="relative flex flex-col items-center w-full max-w-md">
         <!-- Falling cherry blossom petals (decorative, brands with Japanese accents) -->
         <div
-          v-if="japaneseAccents"
+          v-if="japaneseAccents && !ending"
           class="absolute inset-0 -inset-x-16 pointer-events-none overflow-hidden"
           aria-hidden="true"
         >
@@ -150,11 +150,14 @@
           data-testid="order-completed-title"
           class="mt-5 text-2xl sm:text-3xl font-bold text-neutral-900 text-center oc-stagger-1"
         >
-          {{ $t('orderCompleted.title') }}
+          {{ $t(ending ? `orderCompleted.${ending}Title` : 'orderCompleted.title') }}
         </h1>
 
         <!-- Subtitle -->
-        <p class="mt-2 text-neutral-600 text-sm sm:text-base text-center max-w-xs oc-stagger-2">
+        <p
+          v-if="!ending"
+          class="mt-2 text-neutral-600 text-sm sm:text-base text-center max-w-xs oc-stagger-2"
+        >
           {{ $t('orderCompleted.thankYou') }}
           <br />
           {{ $t('orderCompleted.orderSuccess') }}
@@ -162,7 +165,7 @@
 
         <!-- Japanese thank you -->
         <p
-          v-if="japaneseAccents"
+          v-if="japaneseAccents && !ending"
           class="mt-2 text-primary-300/50 text-xs tracking-[0.25em] oc-stagger-2 after:content-[attr(data-glyph)]"
           data-glyph="ありがとうございます"
           aria-hidden="true"
@@ -170,7 +173,7 @@
 
         <!-- Estimated time badge -->
         <div
-          v-if="order && order.estimatedReadyTime"
+          v-if="!ending && order.estimatedReadyTime"
           class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tsb-four text-sm font-medium text-primary-700 oc-stagger-3"
         >
           <svg
@@ -242,10 +245,7 @@
           </div>
 
           <!-- Status timeline -->
-          <div
-            v-if="order.status !== 'FAILED' && order.status !== 'CANCELLED'"
-            class="border-t border-neutral-100 p-5"
-          >
+          <div v-if="!ending" class="border-t border-neutral-100 p-5">
             <h2 class="text-xs font-semibold text-neutral-600 uppercase tracking-wider mb-4">
               {{ $t('orderCompleted.status') }}
             </h2>
@@ -291,7 +291,13 @@
           <!-- Failed / Cancelled -->
           <div v-else class="border-t border-neutral-100 p-5">
             <p class="text-sm text-primary-700 font-medium">
-              {{ $t('orderCompleted.orderCanceled') }}
+              {{
+                $t(
+                  ending === 'failed'
+                    ? 'orderCompleted.orderFailed'
+                    : 'orderCompleted.orderCanceled',
+                )
+              }}
             </p>
             <p
               v-if="order.cancellationReason && order.cancellationReason !== 'OTHER'"
@@ -342,6 +348,7 @@ import { useDateLocale } from '#engine/composables/useDateLocale'
 import OrderStatusTimeline from '#engine/components/order/OrderStatusTimeline.vue'
 
 import { useIntervalFn, useNow } from '@vueuse/core'
+import { orderEnding } from '#engine/utils/orderCompleted'
 import { useOrderCompleted } from '#engine/composables/useOrderCompleted'
 import { useTracking } from '#engine/composables/useTracking'
 
@@ -383,6 +390,9 @@ const {
 } = useOrderCompleted(orderId)
 
 const { orderItemSegments, orderItemChoice } = useOrderItemLabel()
+
+// Cancelled by the restaurant, or failed: the page says so instead of thanking for the order.
+const ending = computed(() => orderEnding(order.value?.status ?? ''))
 
 // Schema.org Order structured data
 const config = useRuntimeConfig()

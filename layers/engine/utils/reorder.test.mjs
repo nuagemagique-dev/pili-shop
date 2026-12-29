@@ -194,3 +194,17 @@ test('an old order choice whose group is unknown stays the plain legacy choice: 
     { productId: 'p5', quantity: 2, choiceId: 'salmon' },
   )
 })
+
+test('a line whose option has sold out is skipped, not added without it', () => {
+  const soldOut = bowl()
+  soldOut.choices = soldOut.choices.map((c) => ({ ...c, isAvailable: c.id !== 'corn' }))
+  const line = (choiceId) => ({
+    quantity: 1,
+    product: soldOut,
+    choice: null,
+    selections: [sel('g-broth', 'brothA', 1), sel('g-top', choiceId, 1)],
+  })
+  const plan = planReorder([line('corn'), line('egg')])
+  assert.equal(plan.lines.length, 1)
+  assert.deepEqual(plan.skipped, [{ name: 'Bowl', quantity: 1, reason: 'choices' }])
+})

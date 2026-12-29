@@ -212,35 +212,15 @@ test.describe('Mollie return (full page load)', () => {
     await expect.poll(() => cartLineCount(page)).toBe(0)
   })
 
-  /* Transitional, delete after 2026-11-15 together with the fallback in useOrderCompleted:
-     a checkout that ran on the previous bundle left no pendingOrderId behind. */
-  test('transitional: a cart without pendingOrderId is cleared for an order created minutes ago', async ({
-    authenticatedPage: page,
-    backend,
-  }) => {
-    orderId = await backend.seedOrder({
-      status: 'PENDING',
-      online: true,
-      paymentStatus: 'paid',
-    })
-    await seedCart(page, null)
-
-    await page.goto(`/fr/order-completed/${orderId}`)
-
-    await expect(page.locator(SEL.orderCompletedTitle)).toBeVisible({ timeout: 20_000 })
-    await expect.poll(() => cartLineCount(page)).toBe(0)
-  })
-
   test('revisiting a paid order later does not clear a newer cart', async ({
     authenticatedPage: page,
     backend,
   }) => {
-    // Older than the transitional 30-minute window, and the cart is not the one checked out for it.
     orderId = await backend.seedOrder({
       status: 'PENDING',
       online: true,
       paymentStatus: 'paid',
-      createdMinutesAgo: 45,
+      createdMinutesAgo: 5,
     })
     // The customer already started a new order: the cart is not the one checked out for `orderId`.
     await seedCart(page, null)

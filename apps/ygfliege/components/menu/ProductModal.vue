@@ -400,6 +400,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
         priceModifier
         sortOrder
         name
+        isAvailable
       }
       choiceGroups {
         id
@@ -415,6 +416,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
           priceModifier
           sortOrder
           name
+          isAvailable
         }
       }
     }
@@ -432,7 +434,7 @@ const p = dataProduct.value?.product
 const choicesApi = useProductChoices(p, quantity)
 const {
   choiceGroups,
-  selectedChoiceQuantities,
+  prefill,
   selectionList,
   selectedChoice,
   displayPriceCents,
@@ -443,11 +445,7 @@ const {
 } = choicesApi
 
 // Editing a cart line: start from its selections.
-if (editItem?.selectedChoices?.length) {
-  selectedChoiceQuantities.value = Object.fromEntries(
-    editItem.selectedChoices.map((selection) => [selection.choiceId, selection.quantity]),
-  )
-}
+if (editItem?.selectedChoices?.length) prefill(editItem.selectedChoices)
 
 const canAddToCart = computed(() => {
   if (orderingDisabled) return false

@@ -478,6 +478,9 @@
     "estimatedDeliveredTime": "Estimated delivery time:",
     "estimatedReadyTime": "Estimated pickup time:",
     "orderCanceled": "Your order has been cancelled. Please contact the restaurant on __PHONE__ for more information.",
+    "orderFailed": "Your order could not be completed. Please contact the restaurant on __PHONE__ for more information.",
+    "canceledTitle": "Order cancelled",
+    "failedTitle": "Order not completed",
     "notConfirmedYet": "Your order has not been confirmed yet. You can call the restaurant to check:",
     "cancellationReasonLabel": "Reason:",
     "cancellationReasons": {
@@ -508,6 +511,7 @@
       "discount": "Discount",
       "rounding": "Rounding",
       "paidOnline": "Paid online",
+      "refunded": "Refunded: {amount}",
       "cashDelivery": "Cash on delivery",
       "cashPickup": "Cash at pickup",
       "cashWith": "You will pay with {amount}",
@@ -728,6 +732,7 @@
     "title": "Frequently Asked Questions",
     "subtitle": "Find answers to your questions about __BRAND__",
     "stillHaveQuestions": "Still have questions?",
+    "notDelivered": "We do not deliver to {areas}.",
     "contactUs": "Contact us",
     "schemaTitle": "FAQ - __BRAND__",
     "schemaDescription": "Frequently asked questions about __BRAND__ - delivery, hours, halal options and more",
@@ -735,7 +740,7 @@
     "questions": {
       "delivery": {
         "question": "Do you deliver? What is the delivery area?",
-        "answer": "Yes, we deliver from our restaurant at Rue de la Cathédrale 59, Liège. Delivery fees depend on the distance:<br><br>• Under 3 km: <strong>free</strong> (minimum order €25)<br>• 3–4 km: €1<br>• 4–5 km: €2<br>• 5–6 km: €3<br>• 6–7 km: €4<br>• 7–8 km: €5<br>• 8–9 km: €6<br><br>We do not deliver to Beyne-Heusay (4610).<br><br>Beyond 9 km, we deliver orders of €130 or more, by phone only on <strong>__PHONE__</strong>: these orders cannot be placed online. You can check your address when placing an order."
+        "answer": "Yes, we deliver from our restaurant at Rue de la Cathédrale 59, Liège, for orders of {minimum} or more. Delivery fees depend on the distance:<br><br>{deliveryFees}<br><br>{excludedAreas}Beyond {distance} km, we deliver orders of €130 or more, by phone only on <strong>__PHONE__</strong>: these orders cannot be placed online. You can check your address when placing an order."
       },
       "hours": {
         "question": "What are your opening hours?",
@@ -759,7 +764,7 @@
       },
       "invoice": {
         "question": "How do I request an invoice?",
-        "answer": "Invoices must be requested on the day of your order. Call us on <strong>__PHONE__</strong> to request one."
+        "answer": "You can download it yourself once your order has been delivered or picked up: in your account, open “All my orders”, choose the order, then “Download invoice”. Did you order by phone, or do you have a question? Call us on <strong>__PHONE__</strong>."
       },
       "freshness": {
         "question": "Is your fish fresh?",

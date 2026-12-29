@@ -14,7 +14,7 @@ export const ORDER_ITEMS_SELECTION = `items {
         product {
           id name code slug imageUpdatedAt price pieceCount isAvailable isDiscountable takeawayPrice isHalal isLunchOnly isSpicy isVegetarian isVisible
           category { id name order }
-          choices { id productId choiceGroupId priceModifier sortOrder name }
+          choices { id productId choiceGroupId priceModifier sortOrder name isAvailable }
           choiceGroups { id productId minSelections maxSelections sortOrder name }
         }
         choice { id productId choiceGroupId priceModifier sortOrder name }

@@ -292,6 +292,7 @@
                     formatPrice(order.totalPrice)
                   }}</span>
                 </div>
+                <OrderRefundLine :order="order" />
               </div>
             </transition>
           </div>
@@ -531,6 +532,7 @@
                     formatPrice(order.totalPrice)
                   }}</span>
                 </div>
+                <OrderRefundLine :order="order" />
 
                 <!-- Re-order button -->
                 <button
@@ -679,6 +681,7 @@ import { computed, ref } from 'vue'
 import { formatDateTime, formatTime } from '#engine/utils/datetime'
 import { isOrderCompleted, useOrderTracking } from '#engine/composables/useOrderTracking'
 import LoadError from '#engine/components/LoadError.vue'
+import OrderRefundLine from '#engine/components/order/OrderRefundLine.vue'
 import { ORDER_ITEMS_SELECTION } from '#engine/lib/orderDocuments'
 import type { Order } from '#engine/types'
 import OrderStatusTimeline from '#engine/components/order/OrderStatusTimeline.vue'
@@ -738,7 +741,7 @@ const MY_ORDERS = /* GraphQL */ `
         firstName
         lastName
       }
-      payment { status }
+      payment { status amountRefunded }
       ${ORDER_ITEMS_SELECTION}
     }
   }

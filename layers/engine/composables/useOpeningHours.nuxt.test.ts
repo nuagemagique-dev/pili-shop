@@ -109,5 +109,31 @@ describe('where the hours show', () => {
     expect(page.text()).toContain('vendredi 1 janvier : Fermé')
     expect(page.text()).toMatch(/uniquement par téléphone au \+32 4 222 98 88/u)
     expect(page.text()).toContain('Beyne-Heusay (4610)')
+    expect(page.text()).toMatch(/Télécharger la facture/u)
+  })
+
+  it('the FAQ quotes the delivery rules of the backend, not typed figures', async () => {
+    const state = useRestaurantConfigState()
+    state.value = {
+      restaurantConfig: {
+        openingHours,
+        policy: {
+          deliveryMinimum: '35.00',
+          deliveryMaxDistanceKm: 5,
+          deliveryFeeTiers: [
+            { upToKm: 2, fee: '0' },
+            { upToKm: 5, fee: '4.50' },
+          ],
+          excludedPostcodes: [],
+        },
+      },
+    } as never
+    const page = await mountSuspended(FaqPage)
+    await settle()
+    expect(page.text()).toMatch(/à partir de 35,00\s€ de commande/u)
+    expect(page.text()).toMatch(/Moins de 2 km\s: Gratuit/u)
+    expect(page.text()).toMatch(/2-5 km\s: 4,50\s€/u)
+    expect(page.text()).toContain('Au-delà de 5 km')
+    expect(page.text()).not.toContain('Nous ne livrons pas')
   })
 })

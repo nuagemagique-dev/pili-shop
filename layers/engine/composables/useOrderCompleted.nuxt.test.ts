@@ -274,17 +274,9 @@ describe('clearing the cart', () => {
     expect(cart.pendingOrderId).toBe('order-other')
   })
 
-  it('a cart with no pending id (checked out by the previous bundle) is cleared when the order is minutes old', async () => {
+  it('a cart with no pending id is a new basket: it is kept', async () => {
     cart.pendingOrderId = null
     serve(paid({ createdAt: new Date(NOW.getTime() - 5 * MINUTES).toISOString() }))
-    mount()
-    await settle()
-    expect(cart.products).toEqual([])
-  })
-
-  it('...but not when the order is old: whatever is in the cart now is the customer’s new basket', async () => {
-    cart.pendingOrderId = null
-    serve(paid({ createdAt: new Date(NOW.getTime() - 3 * 60 * MINUTES).toISOString() }))
     mount()
     await settle()
     expect(cart.products).toHaveLength(1)

@@ -118,6 +118,7 @@ function createOrder(context: RequestContext, args: Record<string, unknown>) {
           status: 'open',
           createdAt: now,
           links: { checkout: { href: `${context.selfUrl}/mollie/checkout/${id}` } },
+          amountRefunded: null,
         }
       : null,
     items: priced.lines.map((line) => ({

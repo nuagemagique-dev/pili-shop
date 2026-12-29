@@ -16,6 +16,8 @@ export interface ProductChoice {
   priceModifier: string
   sortOrder: number
   name: string
+  /** False when the restaurant sold it out. Absent on old persisted carts, which counts as available. */
+  isAvailable?: boolean
 }
 
 export interface ProductChoiceGroup {
@@ -244,6 +246,8 @@ export interface MolliePayment {
   orderId: string
   paidAt: string | null
   status: string
+  /** What was given back so far, in euros; null or absent when nothing was. */
+  amountRefunded?: number | string | null
 }
 
 export interface CreateOrderRequest {

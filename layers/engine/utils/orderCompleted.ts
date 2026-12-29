@@ -17,7 +17,6 @@ export type OrderCompletedPhase =
 export interface CompletedOrderView {
   status: string
   isOnlinePayment: boolean
-  createdAt?: string | null
   payment?: { status?: string | null } | null
 }
 
@@ -59,32 +58,6 @@ export function orderCompletedPhase(input: {
 }
 
 /*
- * TODO(remove after 2026-11-15): transitional fallback for customers whose checkout ran on the PREVIOUS web bundle.
- * That bundle never stored `pendingOrderId`, so they come back from Mollie with `pendingOrderId === null` and would
- * keep a full cart for an order that is already placed (and could place it twice). For a short window we therefore
- * also commit a cart with no `pendingOrderId` when the order was created minutes ago. A cart checked out for a
- * DIFFERENT order (non-null id) is never touched. By the date above every cart in the wild has been written by a
- * bundle that sets the id: delete this window and the `createdAt` source of the watch.
- */
-export const TRANSITIONAL_CHECKOUT_WINDOW_MS = 30 * 60 * 1000
-
-export const isTransitionalCheckout = (
-  pendingOrderId: string | null | undefined,
-  createdAt: string | null | undefined,
-  now: number = Date.now(),
-): boolean => {
-  if (
-    typeof pendingOrderId === 'string' ||
-    createdAt === undefined ||
-    createdAt === null ||
-    createdAt === ''
-  )
-    return false
-  const age = now - Date.parse(createdAt)
-  return Number.isFinite(age) && age >= 0 && age < TRANSITIONAL_CHECKOUT_WINDOW_MS
-}
-
-/*
  * Clear the cart only once the order is known to be committed (phase `confirmed`: a paid online order or a cash
  * order), and only the cart that was checked out for THIS order (`pendingOrderId`): revisiting an old confirmation
  * later (history, an email link) must not wipe whatever the customer has in the cart by then.
@@ -95,10 +68,14 @@ export function shouldCommitCart(input: {
   isClient: boolean
   orderId: string
   pendingOrderId: string | null | undefined
-  createdAt: string | null | undefined
-  now?: number
 }): boolean {
-  const { phase, alreadyCommitted, isClient, orderId, pendingOrderId, createdAt, now } = input
+  const { phase, alreadyCommitted, isClient, orderId, pendingOrderId } = input
   if (phase !== 'confirmed' || alreadyCommitted || !isClient) return false
-  return pendingOrderId === orderId || isTransitionalCheckout(pendingOrderId, createdAt, now)
+  return pendingOrderId === orderId
+}
+
+/** How an order that is over without the customer getting anything ended; null for every other order. */
+export function orderEnding(status: string): 'canceled' | 'failed' | null {
+  if (status === 'CANCELLED') return 'canceled'
+  return status === 'FAILED' ? 'failed' : null
 }
