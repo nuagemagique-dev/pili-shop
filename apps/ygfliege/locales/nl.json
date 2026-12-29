@@ -369,7 +369,6 @@
         "sat": "Zaterdag",
         "sun": "Zondag"
       },
-      "hours": "11:30 - 22:00",
       "form_title": "Schrijf ons",
       "social_title": "Volg ons",
       "address_title": "Adres",
@@ -426,8 +425,7 @@
       "preorder": "bestel voor {time}",
       "onsiteOnly": "alleen ter plaatse en om af te halen",
       "opensToday": "opent om {time}",
-      "opensOn": "opent {day} om {time}",
-      "everyDay": "Elke dag"
+      "opensOn": "opent {day} om {time}"
     },
     "estimator": {
       "label": "Prijs per gewicht",
@@ -520,8 +518,7 @@
         "answer": "Geen probleem! Onze toonbank ligt vol groenten, paddenstoelen, tofu en noedels: je kunt perfect een 100% plantaardige kom samenstellen. Vraag ons gerust welke bouillon daarbij past."
       },
       "hours": {
-        "question": "Jullie openingsuren?",
-        "answer": "We zijn elke dag open, van maandag tot zondag, van 11u30 tot 22u00."
+        "question": "Jullie openingsuren?"
       },
       "delivery": {
         "question": "Leveren jullie?",
@@ -538,8 +535,7 @@
     }
   },
   "contact": {
-    "address": "Rue de la Cathédrale 45, Luik, België",
-    "closedTuesday": "Elke dag open"
+    "address": "Rue de la Cathédrale 45, Luik, België"
   },
   "composer": {
     "eyebrow": "Stel je kom samen",

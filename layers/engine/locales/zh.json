@@ -64,9 +64,6 @@
     "openingHoursTitle": "营业时间",
     "followUs": "关注我们",
     "reservationNotice": "我们不接受通过电子邮件进行的预订。如需预订餐桌，请致电我们。",
-    "weekdays": "周一至周五",
-    "weekends": "周六至周日",
-    "closedTuesday": "周二休息",
     "mapTitle": "地图：{name} 的位置"
   },
   "about": {
@@ -503,7 +500,7 @@
       "tryAgain": "重试",
       "verifying": "正在验证您的支付…",
       "awaitingConfirmationTitle": "正在确认您的支付",
-      "awaitingConfirmationBody": "我们尚未收到支付确认。本页面会自动更新。如果您已被扣款，请勿重复支付，请致电 {phone} 联系我们。",
+      "awaitingConfirmationBody": "我们尚未收到支付确认。本页面会自动更新。如果您已被扣款，请勿重复支付，请致电 <strong>__PHONE__</strong> 联系我们。",
       "callUs": "致电餐厅"
     },
     "receipt": {
@@ -721,6 +718,12 @@
     "accept": "接受",
     "acceptAria": "接受 Cookie"
   },
+  "openingHours": {
+    "everyDay": "每天",
+    "closed": "休息",
+    "line": "{days}：{hours}",
+    "exceptions": "特殊营业时间"
+  },
   "faq": {
     "title": "常见问题",
     "subtitle": "关于 __BRAND__ 的常见问题解答",
@@ -732,11 +735,11 @@
     "questions": {
       "delivery": {
         "question": "你们提供配送吗？配送范围是什么？",
-        "answer": "是的，我们从位于列日 Rue de la Cathédrale 59 的餐厅提供配送。配送费按距离收取：<br><br>• 3 公里以内：<strong>免费</strong>（起送金额 25 欧元）<br>• 3–4 公里：1 欧元<br>• 4–5 公里：2 欧元<br>• 5–6 公里：3 欧元<br>• 6–7 公里：4 欧元<br>• 7–8 公里：5 欧元<br>• 8–9 公里：6 欧元<br><br>超过 9 公里不提供配送，订单满 130 欧元除外。下单时可查看您的地址是否在配送范围内。"
+        "answer": "是的，我们从位于列日 Rue de la Cathédrale 59 的餐厅提供配送。配送费按距离收取：<br><br>• 3 公里以内：<strong>免费</strong>（起送金额 25 欧元）<br>• 3–4 公里：1 欧元<br>• 4–5 公里：2 欧元<br>• 5–6 公里：3 欧元<br>• 6–7 公里：4 欧元<br>• 7–8 公里：5 欧元<br>• 8–9 公里：6 欧元<br><br>我们不配送至 Beyne-Heusay（4610）。<br><br>超过 9 公里的地址，订单满 130 欧元可配送，仅限电话订购：<strong>__PHONE__</strong>，无法在线下单。下单时可查看您的地址是否在配送范围内。"
       },
       "hours": {
         "question": "你们的营业时间是？",
-        "answer": "我们周一至周五 12:00-14:30 和 18:00-22:30 营业。周六和周日 12:00-15:00 和 18:00-23:00 营业。周二休息。"
+        "answer": "我们的营业时间：<br><br>{hours}"
       },
       "halal": {
         "question": "你们提供清真食品吗？",

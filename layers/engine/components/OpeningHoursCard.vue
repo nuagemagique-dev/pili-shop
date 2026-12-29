@@ -25,71 +25,50 @@
       </svg>
       {{ $t('about.openingHoursLabel') }}
     </component>
-    <dl class="space-y-3 text-sm text-neutral-600">
-      <div>
-        <dt class="text-xs uppercase tracking-wide text-neutral-700">
-          {{ $t('contact.weekdays') }}
-        </dt>
-        <dd v-if="weekdaysHours" class="mt-0.5 text-neutral-900 tabular-nums whitespace-nowrap">
-          {{ weekdaysHours }}
-        </dd>
-        <dd
-          v-else
-          class="mt-0.5 h-4 w-40 max-w-full rounded-sm animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-neutral-200 from-25% via-neutral-100 via-50% to-neutral-200 to-75%"
-          aria-hidden="true"
-        />
-      </div>
-      <div>
-        <dt class="text-xs uppercase tracking-wide text-neutral-700">
-          {{ $t('contact.weekends') }}
-        </dt>
-        <dd v-if="weekendsHours" class="mt-0.5 text-neutral-900 tabular-nums whitespace-nowrap">
-          {{ weekendsHours }}
-        </dd>
-        <dd
-          v-else
-          class="mt-0.5 h-4 w-32 max-w-full rounded-sm animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-neutral-200 from-25% via-neutral-100 via-50% to-neutral-200 to-75%"
-          aria-hidden="true"
-        />
+    <dl v-if="loaded" class="space-y-2 text-sm" data-testid="opening-hours">
+      <div
+        v-for="line in week"
+        :key="line.days"
+        class="flex flex-wrap justify-between gap-x-4 gap-y-0.5"
+      >
+        <dt class="text-neutral-700 first-letter:uppercase">{{ line.days }}</dt>
+        <dd class="text-neutral-900 tabular-nums">{{ line.hours }}</dd>
       </div>
     </dl>
-    <p class="text-primary-700 text-xs pt-3">{{ $t('contact.closedTuesday') }}</p>
+    <div v-else class="space-y-2" aria-hidden="true">
+      <div
+        v-for="row in 4"
+        :key="row"
+        class="h-5 w-full rounded-sm animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-neutral-200 from-25% via-neutral-100 via-50% to-neutral-200 to-75%"
+      />
+    </div>
+    <template v-if="exceptions.length">
+      <p class="mt-4 mb-2 text-sm font-semibold text-primary-700">
+        {{ $t('openingHours.exceptions') }}
+      </p>
+      <dl class="space-y-2 text-sm" data-testid="opening-hours-exceptions">
+        <div
+          v-for="line in exceptions"
+          :key="line.days"
+          class="flex flex-wrap justify-between gap-x-4 gap-y-0.5"
+        >
+          <dt class="text-neutral-700 first-letter:uppercase">{{ line.days }}</dt>
+          <dd class="text-neutral-900 tabular-nums">{{ line.hours }}</dd>
+        </div>
+      </dl>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useOpeningHours } from '#engine/composables/useOpeningHours'
+
 // `white`: a white card with a hairline, for a brand whose page is cream (default: the tinted container surface).
 const { as = 'h3', surface = 'tint' } = defineProps<{
   as?: 'h2' | 'h3'
   surface?: 'tint' | 'white'
 }>()
 
-const { config: restaurantConfig } = await useRestaurantConfig({ lazy: true })
-
-interface DaySchedule {
-  open: string
-  close: string
-  dinnerOpen?: string
-  dinnerClose?: string
-}
-
-const toFrTime = (hhmm: string) => {
-  const [h, m] = hhmm.split(':')
-  return m && m !== '00' ? `${Number(h)}h${m}` : `${Number(h)}h`
-}
-const formatDayHours = (day: DaySchedule | null | undefined) => {
-  if (!day) return null
-  const lunch = `${toFrTime(day.open)}-${toFrTime(day.close)}`
-  if (day.dinnerOpen && day.dinnerClose) {
-    return `${lunch} / ${toFrTime(day.dinnerOpen)}-${toFrTime(day.dinnerClose)}`
-  }
-  return lunch
-}
-
-const weekdaysHours = computed(() =>
-  formatDayHours(restaurantConfig.value?.restaurantConfig?.openingHours?.monday),
-)
-const weekendsHours = computed(() =>
-  formatDayHours(restaurantConfig.value?.restaurantConfig?.openingHours?.saturday),
-)
+const { loaded, week, exceptions } = useOpeningHours()
+await useRestaurantConfig({ lazy: true })
 </script>

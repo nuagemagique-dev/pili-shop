@@ -369,7 +369,6 @@
         "sat": "周六",
         "sun": "周日"
       },
-      "hours": "11:30 - 22:00",
       "form_title": "联系我们",
       "social_title": "关注我们",
       "address_title": "地址",
@@ -426,8 +425,7 @@
       "preorder": "预订 {time}",
       "onsiteOnly": "仅限堂食和外带",
       "opensToday": "{time} 开门",
-      "opensOn": "{day} {time} 开门",
-      "everyDay": "每天"
+      "opensOn": "{day} {time} 开门"
     },
     "estimator": {
       "label": "按重量计价",
@@ -520,8 +518,7 @@
         "answer": "没问题！我们的柜台有丰富的蔬菜、菌菇、豆制品和面条，完全可以搭配一碗纯素麻辣烫。汤底怎么选，欢迎随时问我们。"
       },
       "hours": {
-        "question": "营业时间？",
-        "answer": "我们每天营业，周一至周日 11:30–22:00。"
+        "question": "营业时间？"
       },
       "delivery": {
         "question": "送外卖吗？",
@@ -538,8 +535,7 @@
     }
   },
   "contact": {
-    "address": "比利时列日 Rue de la Cathédrale 45",
-    "closedTuesday": "每天营业"
+    "address": "比利时列日 Rue de la Cathédrale 45"
   },
   "composer": {
     "eyebrow": "自选麻辣烫",

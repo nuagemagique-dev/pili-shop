@@ -84,6 +84,7 @@ export function restaurantConfigFor(mode: RestaurantMode, brand: MockBrand, now 
     isOrderingCurrentlyOpen: open,
     availableSlotsToday: open || scheduled ? slotsFrom(now, 8) : [],
     nextOpeningAt: open ? null : tomorrow.toISOString(),
+    upcomingExceptions: [],
     policy: policyFor(brand),
   }
 }

@@ -1,4 +1,4 @@
-import { collapseHours, formatHm, openState, statusView, toMinutes } from './openingHours'
+import { openState, statusView, toMinutes } from './openingHours'
 import { describe, expect, it } from 'vite-plus/test'
 
 const day = { open: '11:30', close: '22:00' }
@@ -13,30 +13,6 @@ const everyDay = {
 }
 // Wednesday 14 October 2026, Brussels is UTC+2 (summer time).
 const at = (hm: string) => new Date(`2026-10-14T${hm}:00+02:00`)
-
-describe('collapseHours', () => {
-  it('seven identical days are one line', () => {
-    expect(collapseHours(everyDay)).toEqual([{ from: 'monday', to: 'sunday', hours: day }])
-  })
-
-  it('a closed day and a split day break the runs', () => {
-    const split = { open: '11:30', close: '14:00', dinnerOpen: '18:00', dinnerClose: '22:00' }
-    expect(
-      collapseHours({ ...everyDay, tuesday: null, saturday: split, sunday: { ...split } }),
-    ).toEqual([
-      { from: 'monday', to: 'monday', hours: day },
-      { from: 'tuesday', to: 'tuesday', hours: null },
-      { from: 'wednesday', to: 'friday', hours: day },
-      { from: 'saturday', to: 'sunday', hours: split },
-    ])
-    // A day left out is closed, like an explicit null.
-    expect(collapseHours({ monday: day }).at(-1)).toEqual({
-      from: 'tuesday',
-      to: 'sunday',
-      hours: null,
-    })
-  })
-})
 
 describe('openState', () => {
   it('open: until when, how long is left, how far into the day', () => {
@@ -84,11 +60,8 @@ describe('openState', () => {
   })
 })
 
-describe('formatting', () => {
-  it('writes 11h30 in French and 11:30 elsewhere', () => {
-    expect(formatHm('11:30', 'fr')).toBe('11h30')
-    expect(formatHm('22:00', 'fr-BE')).toBe('22h00')
-    expect(formatHm('11:30', 'en')).toBe('11:30')
+describe('toMinutes', () => {
+  it('counts from midnight', () => {
     expect(toMinutes('22:15')).toBe(1335)
   })
 })

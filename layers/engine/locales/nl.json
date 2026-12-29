@@ -64,9 +64,6 @@
     "openingHoursTitle": "Openingsuren",
     "followUs": "Volg ons",
     "reservationNotice": "Reservaties per e-mail worden niet aanvaard. Bel ons om een tafel te reserveren.",
-    "weekdays": "Maandag – vrijdag",
-    "weekends": "Zaterdag – zondag",
-    "closedTuesday": "Gesloten op dinsdag",
     "mapTitle": "Kaart: locatie van {name}"
   },
   "about": {
@@ -503,7 +500,7 @@
       "tryAgain": "Opnieuw proberen",
       "verifying": "Uw betaling controleren…",
       "awaitingConfirmationTitle": "Betaling wordt bevestigd",
-      "awaitingConfirmationBody": "We hebben de betalingsbevestiging nog niet ontvangen. Deze pagina wordt automatisch bijgewerkt. Bent u al afgeschreven, betaal dan niet opnieuw: neem contact met ons op via {phone}.",
+      "awaitingConfirmationBody": "We hebben de betalingsbevestiging nog niet ontvangen. Deze pagina wordt automatisch bijgewerkt. Bent u al afgeschreven, betaal dan niet opnieuw: neem contact met ons op via <strong>__PHONE__</strong>.",
       "callUs": "Bel het restaurant"
     },
     "receipt": {
@@ -721,6 +718,12 @@
     "accept": "Accepteren",
     "acceptAria": "Cookies accepteren"
   },
+  "openingHours": {
+    "everyDay": "Elke dag",
+    "closed": "Gesloten",
+    "line": "{days}: {hours}",
+    "exceptions": "Uitzonderlijke openingsuren"
+  },
   "faq": {
     "title": "Veelgestelde vragen",
     "subtitle": "Antwoorden op uw vragen over __BRAND__",
@@ -732,11 +735,11 @@
     "questions": {
       "delivery": {
         "question": "Leveren jullie? Wat is het leveringsgebied?",
-        "answer": "Ja, we leveren vanuit ons restaurant in de Rue de la Cathédrale 59 in Luik. De leveringskosten hangen af van de afstand:<br><br>• Minder dan 3 km: <strong>gratis</strong> (minimumbestelling € 25)<br>• 3–4 km: € 1<br>• 4–5 km: € 2<br>• 5–6 km: € 3<br>• 6–7 km: € 4<br>• 7–8 km: € 5<br>• 8–9 km: € 6<br><br>Boven 9 km leveren we niet, behalve voor bestellingen vanaf € 130. U kunt uw adres controleren wanneer u bestelt."
+        "answer": "Ja, we leveren vanuit ons restaurant in de Rue de la Cathédrale 59 in Luik. De leveringskosten hangen af van de afstand:<br><br>• Minder dan 3 km: <strong>gratis</strong> (minimumbestelling € 25)<br>• 3–4 km: € 1<br>• 4–5 km: € 2<br>• 5–6 km: € 3<br>• 6–7 km: € 4<br>• 7–8 km: € 5<br>• 8–9 km: € 6<br><br>We leveren niet in Beyne-Heusay (4610).<br><br>Boven 9 km leveren we bestellingen vanaf € 130, enkel telefonisch op <strong>__PHONE__</strong>: deze bestellingen kunnen niet online geplaatst worden. U kunt uw adres controleren wanneer u bestelt."
       },
       "hours": {
         "question": "Wat zijn jullie openingsuren?",
-        "answer": "We zijn open van maandag tot vrijdag van 12u tot 14u30 en van 18u tot 22u30, op zaterdag en zondag van 12u tot 15u en van 18u tot 23u. Op dinsdag zijn we gesloten."
+        "answer": "Dit zijn onze openingsuren:<br><br>{hours}"
       },
       "halal": {
         "question": "Bieden jullie halal-opties aan?",

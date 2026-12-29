@@ -64,9 +64,6 @@
     "openingHoursTitle": "Horaires d'ouverture",
     "followUs": "Suivez-nous",
     "reservationNotice": "Les réservations par e-mail ne sont pas prises en compte. Pour réserver une table, merci de nous appeler par téléphone.",
-    "weekdays": "Lundi – vendredi",
-    "weekends": "Samedi – dimanche",
-    "closedTuesday": "Fermé le mardi",
     "mapTitle": "Carte : emplacement de {name}"
   },
   "about": {
@@ -503,7 +500,7 @@
       "tryAgain": "Réessayer",
       "verifying": "Vérification de votre paiement…",
       "awaitingConfirmationTitle": "Paiement en cours de confirmation",
-      "awaitingConfirmationBody": "Nous n’avons pas encore reçu la confirmation de votre paiement. Cette page se met à jour automatiquement. Si vous avez été débité, ne payez pas une seconde fois : contactez-nous au {phone}.",
+      "awaitingConfirmationBody": "Nous n’avons pas encore reçu la confirmation de votre paiement. Cette page se met à jour automatiquement. Si vous avez été débité, ne payez pas une seconde fois : contactez-nous au <strong>__PHONE__</strong>.",
       "callUs": "Appeler le restaurant"
     },
     "receipt": {
@@ -721,6 +718,12 @@
     "accept": "Accepter",
     "acceptAria": "Accepter les cookies"
   },
+  "openingHours": {
+    "everyDay": "Tous les jours",
+    "closed": "Fermé",
+    "line": "{days} : {hours}",
+    "exceptions": "Horaires exceptionnels"
+  },
   "faq": {
     "title": "Questions fréquentes",
     "subtitle": "Les réponses à vos questions sur __BRAND__",
@@ -732,11 +735,11 @@
     "questions": {
       "delivery": {
         "question": "Livrez-vous ? Quelle est la zone de livraison ?",
-        "answer": "Oui, nous livrons depuis notre restaurant situé Rue de la Cathédrale 59, Liège. Les frais de livraison varient selon la distance :<br><br>• Moins de 3 km : <strong>Gratuit</strong> (minimum 25 €)<br>• 3-4 km : 1 €<br>• 4-5 km : 2 €<br>• 5-6 km : 3 €<br>• 6-7 km : 4 €<br>• 7-8 km : 5 €<br>• 8-9 km : 6 €<br><br>Au-delà de 9 km, la livraison n'est pas disponible sauf pour les commandes de 130 € ou plus. Vous pouvez vérifier votre adresse lors du passage de commande."
+        "answer": "Oui, nous livrons depuis notre restaurant situé Rue de la Cathédrale 59, Liège. Les frais de livraison varient selon la distance :<br><br>• Moins de 3 km : <strong>Gratuit</strong> (minimum 25 €)<br>• 3-4 km : 1 €<br>• 4-5 km : 2 €<br>• 5-6 km : 3 €<br>• 6-7 km : 4 €<br>• 7-8 km : 5 €<br>• 8-9 km : 6 €<br><br>Nous ne livrons pas à Beyne-Heusay (4610).<br><br>Au-delà de 9 km, nous livrons à partir de 130 € de commande, uniquement par téléphone au <strong>__PHONE__</strong> : ces commandes ne peuvent pas être passées en ligne. Vous pouvez vérifier votre adresse lors du passage de commande."
       },
       "hours": {
         "question": "Quels sont vos horaires d'ouverture ?",
-        "answer": "Nous sommes ouverts du lundi au vendredi de 12h à 14h30 et de 18h à 22h30. Le samedi et dimanche de 12h à 15h et de 18h à 23h. Nous sommes fermés le mardi."
+        "answer": "Voici nos horaires :<br><br>{hours}"
       },
       "halal": {
         "question": "Proposez-vous des options halal ?",

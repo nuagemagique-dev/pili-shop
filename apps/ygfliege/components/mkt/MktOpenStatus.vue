@@ -39,6 +39,17 @@
         <span>{{ runDays(run) }}</span>
         <span class="font-medium text-ygf-black tabular-nums">{{ runHours(run) }}</span>
       </li>
+      <li v-if="exceptions.length" class="pt-2 font-semibold text-ygf-orange-text">
+        {{ $t('openingHours.exceptions') }}
+      </li>
+      <li
+        v-for="line in exceptions"
+        :key="line.days"
+        class="flex flex-wrap justify-between gap-x-3"
+      >
+        <span class="first-letter:uppercase">{{ line.days }}</span>
+        <span class="font-medium text-ygf-black tabular-nums">{{ line.hours }}</span>
+      </li>
     </ul>
   </div>
 </template>
@@ -53,17 +64,17 @@
  */
 import {
   type HoursRun,
-  type OpenState,
-  type OrderingState,
-  type WeekDay,
   WEEK,
+  type WeekDay,
   collapseHours,
+  formatDayHours,
   formatHm,
-  openState,
-  statusView,
-} from '~/utils/openingHours'
+  withExceptions,
+} from '#engine/utils/openingHours'
+import { type OpenState, type OrderingState, openState, statusView } from '~/utils/openingHours'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { BrandOpeningHours } from '#engine/types/brand'
+import { useOpeningHours } from '#engine/composables/useOpeningHours'
 import { useOrderingAvailability } from '#engine/composables/useOrderingAvailability'
 import { useComposerAccess } from '~/composables/useComposerAccess'
 
@@ -72,6 +83,7 @@ const { variant = 'pill' } = defineProps<{ variant?: 'pill' | 'card' }>()
 const { t, locale } = useI18n()
 const { brand } = useAppConfig()
 const { composerOpen } = useComposerAccess()
+const { exceptions, upcoming } = useOpeningHours()
 const {
   config,
   status: availability,
@@ -94,7 +106,9 @@ onMounted(() => {
 onBeforeUnmount(() => clearInterval(timer))
 
 const state = computed<OpenState | null>(() =>
-  now.value === null ? null : openState(hours.value, now.value),
+  now.value === null
+    ? null
+    : openState(withExceptions(hours.value, upcoming.value, now.value), now.value),
 )
 
 const ordering = computed<OrderingState | null>(() => {
@@ -123,19 +137,12 @@ const view = computed(() =>
 
 const runs = computed(() => collapseHours(hours.value))
 const runDays = (run: HoursRun): string => {
-  if (run.from === 'monday' && run.to === 'sunday') return t('mkt.status.everyDay')
+  if (run.from === 'monday' && run.to === 'sunday') return t('openingHours.everyDay')
   if (run.from === run.to) return dayName(run.from)
   return `${dayName(run.from, 'short')} - ${dayName(run.to, 'short')}`
 }
-const runHours = (run: HoursRun): string => {
-  if (!run.hours) return t('mkt.status.closed')
-  const span = (open: string, close: string) =>
-    `${formatHm(open, locale.value)} - ${formatHm(close, locale.value)}`
-  const lunch = span(run.hours.open, run.hours.close)
-  return run.hours.dinnerOpen !== undefined && run.hours.dinnerClose !== undefined
-    ? `${lunch}, ${span(run.hours.dinnerOpen, run.hours.dinnerClose)}`
-    : lunch
-}
+const runHours = (run: HoursRun): string =>
+  formatDayHours(run.hours, locale.value, t('openingHours.closed'))
 </script>
 
 <style scoped>
