@@ -7,7 +7,8 @@
       type="button"
       :data-testid="`${prefix}-choice-${choice.id}`"
       :aria-pressed="api.quantityOf(choice) > 0"
-      class="card card-interactive text-left overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      :disabled="isSoldOut(choice)"
+      class="disabled:opacity-50 disabled:cursor-not-allowed card card-interactive text-left overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       :class="{ 'card-selected': api.quantityOf(choice) > 0 }"
       @click="api.selectExclusive(choice)"
     >
@@ -23,11 +24,8 @@
       <span class="block px-3 py-3 space-y-1">
         <span class="flex items-center justify-between gap-2">
           <span translate="no" class="text-sm font-semibold text-ygf-black">{{ choice.name }}</span>
-          <span
-            v-if="toCents(choice.priceModifier) !== 0"
-            class="text-xs text-ygf-orange-800 whitespace-nowrap"
-          >
-            {{ modifierLabel(choice) }}
+          <span v-if="noteOf(choice)" class="text-xs text-ygf-orange-800 whitespace-nowrap">
+            {{ noteOf(choice) }}
           </span>
         </span>
         <!-- Chili count, mirroring the official menu's spice legend -->
@@ -63,12 +61,13 @@
       type="button"
       :data-testid="`${prefix}-choice-${choice.id}`"
       :aria-pressed="api.quantityOf(choice) > 0"
-      class="chip min-h-11 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      :disabled="isSoldOut(choice)"
+      class="disabled:opacity-50 disabled:cursor-not-allowed chip min-h-11 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       @click="api.selectExclusive(choice)"
     >
       <span translate="no">{{ choice.name }}</span>
-      <span v-if="toCents(choice.priceModifier) !== 0" class="text-xs opacity-80">
-        {{ modifierLabel(choice) }}
+      <span v-if="noteOf(choice)" class="text-xs opacity-80">
+        {{ noteOf(choice) }}
       </span>
     </button>
   </div>
@@ -80,22 +79,20 @@
       :key="choice.id"
       :data-testid="`${prefix}-choice-${choice.id}`"
       class="flex items-center gap-3 rounded-ygf-card border px-3 py-2 transition-colors max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-1"
-      :class="
+      :class="[
         api.quantityOf(choice) > 0
           ? 'border-primary bg-ygf-orange-50'
-          : 'border-ygf-orange-100 bg-white'
-      "
+          : 'border-ygf-orange-100 bg-white',
+        { 'opacity-50': isSoldOut(choice) },
+      ]"
     >
       <!-- The price sits under the name (beside it, a long name was squeezed to one word a line and the stepper left its row). Under 360px the stepper drops below, keeping the row's full width for the name. -->
       <span class="min-w-0 flex-1">
         <span translate="no" class="block text-sm text-ygf-black break-words">{{
           choice.name
         }}</span>
-        <span
-          v-if="toCents(choice.priceModifier) !== 0"
-          class="block text-xs text-neutral-600 whitespace-nowrap"
-        >
-          {{ modifierLabel(choice) }}
+        <span v-if="noteOf(choice)" class="block text-xs text-neutral-600 whitespace-nowrap">
+          {{ noteOf(choice) }}
         </span>
       </span>
       <div class="stepper stepper--sm shrink-0 max-[359px]:self-end">
@@ -132,7 +129,8 @@ import MktPicture from '~/components/mkt/MktPicture.vue'
 import { computed } from 'vue'
 import { formatPrice } from '#engine/lib/price'
 import { toCents } from '#engine/utils/money'
-import type { ProductChoicesApi } from '#engine/composables/useProductChoices'
+import { useI18n } from 'vue-i18n'
+import { type ProductChoicesApi, isSoldOut } from '#engine/composables/useProductChoices'
 
 /**
  * Renders one choice group's options; shared by ProductModal (fixed sets)
@@ -153,6 +151,8 @@ const { group, prefix, api } = defineProps<{
   api: ProductChoicesApi
 }>()
 
+const { t } = useI18n()
+
 const isMulti = computed(() => group.maxSelections > 1)
 
 const sorted = computed(() => group.choices.toSorted((a, b) => a.sortOrder - b.sortOrder))
@@ -161,6 +161,12 @@ const photoSlugs = computed(() => (isMulti.value ? null : brothPhotoSlugs(group.
 
 const modifierLabel = (choice: ProductChoice) =>
   `${toCents(choice.priceModifier) > 0 ? '+' : ''}${formatPrice(choice.priceModifier)}`
+
+/** What the line under (or beside) a name says: sold out, the surcharge, or nothing. */
+const noteOf = (choice: ProductChoice): string => {
+  if (isSoldOut(choice)) return t('menu.unavailable')
+  return toCents(choice.priceModifier) === 0 ? '' : modifierLabel(choice)
+}
 
 /** Chili count for a photo-card choice (0 = none, 1 = mild, 3 = pick-your-heat). */
 const spiceLevelOf = (choice: ProductChoice): number => {

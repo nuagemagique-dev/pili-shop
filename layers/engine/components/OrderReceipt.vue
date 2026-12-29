@@ -67,7 +67,17 @@
           {{ $t('checkout.paymentMethod') }}
         </dt>
         <dd class="mt-0.5">
-          <template v-if="receipt.paymentMethod === 'ONLINE'">{{
+          <template v-if="receipt.refundedCents > 0">
+            <template v-if="receipt.refundedCents < receipt.totalCents">{{
+              $t('orderCompleted.receipt.paidOnline')
+            }}</template>
+            <span class="block font-semibold" data-testid="receipt-refunded">{{
+              $t('orderCompleted.receipt.refunded', {
+                amount: formatCents(receipt.refundedCents),
+              })
+            }}</span>
+          </template>
+          <template v-else-if="receipt.paymentMethod === 'ONLINE'">{{
             $t('orderCompleted.receipt.paidOnline')
           }}</template>
           <template v-else>

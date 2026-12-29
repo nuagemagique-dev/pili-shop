@@ -25,6 +25,7 @@ export interface MockPayment {
   status: PaymentStatus
   createdAt: string
   links: { checkout: { href: string } } | null
+  amountRefunded: number | null
 }
 
 export interface MockOrderLine {
@@ -285,6 +286,7 @@ export class MockState {
             status: input.paymentStatus ?? 'open',
             createdAt: created,
             links: null,
+            amountRefunded: null,
           }
         : null,
       items: lines,

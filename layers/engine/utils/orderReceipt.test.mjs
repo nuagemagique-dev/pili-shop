@@ -110,3 +110,18 @@ test('cash with a "paying with" amount above the total reports the change due', 
   })
   assert.equal(online.cashPaymentCents, null)
 })
+
+test('a refund is reported in cents, whatever the API sends for "nothing"', () => {
+  const order = (amountRefunded) => ({
+    type: 'PICKUP',
+    isOnlinePayment: true,
+    items: [{ totalPrice: '10.00' }],
+    totalPrice: '10.00',
+    payment: { amountRefunded },
+  })
+  assert.equal(buildOrderReceipt(order(10)).refundedCents, 1000)
+  assert.equal(buildOrderReceipt(order(4.5)).refundedCents, 450)
+  for (const nothing of [null, undefined, 0])
+    assert.equal(buildOrderReceipt(order(nothing)).refundedCents, 0)
+  assert.equal(buildOrderReceipt({ ...order(1), payment: null }).refundedCents, 0)
+})

@@ -587,21 +587,9 @@ const SUB_PRODUCT_UPDATED = /* GraphQL */ `
     }
   }
 `
-const liveProductData = ref<Record<string, Partial<Product>>>({})
-
-const { data: liveProduct } = useGqlSubscription<{ productUpdated: Partial<Product> }>(
-  SUB_PRODUCT_UPDATED,
-)
-
-watch(liveProduct, (val) => {
-  if (!val?.productUpdated?.id) return
-  liveProductData.value = {
-    ...liveProductData.value,
-    [val.productUpdated.id]: {
-      ...liveProductData.value[val.productUpdated.id],
-      ...val.productUpdated,
-    },
-  }
+const { live: liveProductData } = useLiveMenu(SUB_PRODUCT_UPDATED, {
+  query: PRODUCT_CATEGORIES,
+  data: dataCategories,
 })
 
 /**

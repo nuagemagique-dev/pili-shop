@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useOrderItemLabel } from '#engine/composables/useOrderItemLabel'
 import { useDateLocale } from '#engine/composables/useDateLocale'
 import LoadError from '#engine/components/LoadError.vue'
+import OrderRefundLine from '#engine/components/order/OrderRefundLine.vue'
 import { ORDER_ITEMS_SELECTION } from '#engine/lib/orderDocuments'
 import type { Order } from '#engine/types'
 import { formatAddress } from '#engine/utils/utils'
@@ -59,7 +60,7 @@ const MY_ORDERS = /* GraphQL */ `
         firstName
         lastName
       }
-      payment { status }
+      payment { status amountRefunded }
       ${ORDER_ITEMS_SELECTION}
     }
   }
@@ -345,6 +346,7 @@ const getStatusColorClass = (status: string) => {
                 {{ formatPrice(order.totalPrice) }}
               </span>
             </div>
+            <OrderRefundLine :order="order" />
 
             <!-- Re-order Button -->
             <UiButton

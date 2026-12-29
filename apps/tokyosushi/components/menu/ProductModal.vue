@@ -149,6 +149,7 @@
                     v-for="choice in group.choices.toSorted((a, b) => a.sortOrder - b.sortOrder)"
                     :key="choice.id"
                     :data-testid="'product-modal-choice-' + choice.id"
+                    :class="{ 'opacity-50': isSoldOut(choice) }"
                     class="flex items-center gap-2 p-2.5 rounded-xl border border-neutral-200 max-[359px]:flex-col max-[359px]:items-stretch"
                   >
                     <!-- The price sits under the name: side by side they left a priced option ~56 px at 390 px and pushed the stepper out of its row. Under 360px the stepper drops below the name, which keeps the full row width (words wrap at spaces, never mid-word). -->
@@ -157,7 +158,12 @@
                         choice.name
                       }}</span>
                       <span
-                        v-if="toCents(choice.priceModifier) !== 0"
+                        v-if="isSoldOut(choice)"
+                        class="block text-xs font-semibold text-neutral-600"
+                        >{{ $t('menu.unavailable') }}</span
+                      >
+                      <span
+                        v-else-if="toCents(choice.priceModifier) !== 0"
                         class="block whitespace-nowrap text-xs text-neutral-600"
                       >
                         {{ toCents(choice.priceModifier) > 0 ? '+' : ''
@@ -260,7 +266,7 @@ import { brand } from '#brand/brand'
 import { choiceGroupLabelKey } from '#engine/utils/choiceGroupLabel'
 import { useI18n } from 'vue-i18n'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
-import { useProductChoices } from '#engine/composables/useProductChoices'
+import { isSoldOut, useProductChoices } from '#engine/composables/useProductChoices'
 import { useTracking } from '#engine/composables/useTracking'
 
 const cartItemAdded = useEventBus(cartItemAddedKey)
@@ -341,6 +347,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
         priceModifier
         sortOrder
         name
+        isAvailable
       }
       choiceGroups {
         id
@@ -356,6 +363,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
           priceModifier
           sortOrder
           name
+          isAvailable
         }
       }
     }
@@ -390,15 +398,12 @@ const {
   canIncrement,
   incrementChoice,
   decrementChoice,
+  prefill,
   reset: resetChoices,
 } = choicesApi
 
 // Editing a cart line: start from its selections.
-if (editItem?.selectedChoices?.length) {
-  selectedChoiceQuantities.value = Object.fromEntries(
-    editItem.selectedChoices.map((selection) => [selection.choiceId, selection.quantity]),
-  )
-}
+if (editItem?.selectedChoices?.length) prefill(editItem.selectedChoices)
 
 const choiceGroupDisplayName = (group: ProductChoiceGroup) => {
   const key = choiceGroupLabelKey(brand.choiceGroupLabels, p?.category?.slug, 1)

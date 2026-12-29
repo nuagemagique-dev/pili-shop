@@ -201,3 +201,17 @@ describe('opened from the menu', () => {
     )
   })
 })
+
+it('a sold-out option is greyed out and cannot be picked', async () => {
+  const set = fixedSet()
+  set.tomato.isAvailable = false
+  const modal = await open(set)
+  const tomato = modal.get(`[data-testid="product-modal-choice-${set.tomato.id}"]`)
+  expect(tomato.attributes('disabled')).toBeDefined()
+  expect(tomato.text()).toContain(t('menu.unavailable'))
+  await tomato.trigger('click')
+  expect(pressed(modal, set.tomato.id)).toBe('false')
+  expect(
+    modal.get(`[data-testid="product-modal-choice-${set.bone.id}"]`).attributes('disabled'),
+  ).toBeUndefined()
+})

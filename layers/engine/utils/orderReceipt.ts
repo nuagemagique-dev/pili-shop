@@ -19,7 +19,12 @@ export interface ReceiptOrder {
   totalPrice: MoneyLike
   couponCode?: string | null
   cashPaymentAmount?: MoneyLike
+  payment?: { amountRefunded?: MoneyLike } | null
 }
+
+/** What was given back on an online payment, in cents (0 when nothing was). */
+export const refundedCentsOf = (order: Pick<ReceiptOrder, 'payment'>): number =>
+  Math.max(toCents(order.payment?.amountRefunded), 0)
 
 export interface OrderReceipt {
   subtotalCents: number
@@ -37,6 +42,8 @@ export interface OrderReceipt {
   cashPaymentCents: number | null
   /** What the courier / the counter gives back; null unless a cash amount above the total was given. */
   changeDueCents: number | null
+  /** What was given back on the online payment (0 when nothing was). */
+  refundedCents: number
 }
 
 export function buildOrderReceipt(order: ReceiptOrder): OrderReceipt {
@@ -68,5 +75,6 @@ export function buildOrderReceipt(order: ReceiptOrder): OrderReceipt {
       cashPaymentCents !== null && cashPaymentCents > totalCents
         ? cashPaymentCents - totalCents
         : null,
+    refundedCents: refundedCentsOf(order),
   }
 }

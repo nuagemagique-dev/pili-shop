@@ -8,6 +8,9 @@ import { type Ref, computed, ref, watch } from 'vue'
 import { priceCartLine } from '#engine/utils/pricing'
 import { useI18n } from 'vue-i18n'
 
+/** Sold out by the restaurant: shown greyed out, cannot be picked. */
+export const isSoldOut = (choice: ProductChoice): boolean => choice.isAvailable === false
+
 /**
  * Choice-group selection engine, shared by ProductModal (fixed sets: broth +
  * spice, every group min=max=1) and BowlComposer (the min-5/max-20 "Malatang
@@ -154,6 +157,7 @@ export const useProductChoices = (product: Product | null | undefined, quantity:
   )
 
   const canIncrement = (choice: ProductChoice) => {
+    if (isSoldOut(choice)) return false
     const group = choiceGroups.value.find((g) => g.id === choice.choiceGroupId)
     if (!group) return false
     return selectedCountIn(group) < groupTargetMax(group)
@@ -191,6 +195,7 @@ export const useProductChoices = (product: Product | null | undefined, quantity:
    * signature keeps distinct anyway).
    */
   const selectExclusive = (choice: ProductChoice) => {
+    if (isSoldOut(choice)) return
     const group = choiceGroups.value.find((g) => g.id === choice.choiceGroupId)
     if (!group) return
     const copy = { ...selectedChoiceQuantities.value }
@@ -220,6 +225,16 @@ export const useProductChoices = (product: Product | null | undefined, quantity:
     if (changed) selectedChoiceQuantities.value = copy
   })
 
+  /** Starts from the selections of a cart line; what has sold out since is left for the customer to replace. */
+  const prefill = (selections: ProductChoiceSelection[]) => {
+    const soldOut = new Set((product?.choices ?? []).filter(isSoldOut).map((choice) => choice.id))
+    selectedChoiceQuantities.value = Object.fromEntries(
+      selections
+        .filter((selection) => !soldOut.has(selection.choiceId))
+        .map((selection) => [selection.choiceId, selection.quantity]),
+    )
+  }
+
   const reset = () => {
     selectedChoiceQuantities.value = {}
   }
@@ -247,6 +262,7 @@ export const useProductChoices = (product: Product | null | undefined, quantity:
     incrementChoice,
     decrementChoice,
     selectExclusive,
+    prefill,
     reset,
   }
 }

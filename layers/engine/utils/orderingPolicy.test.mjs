@@ -7,6 +7,7 @@ import {
   deliveryMaxKm,
   isPolicyUnsupportedError,
   orderingPolicyFromApi,
+  postcodeLabel,
   pickupDiscountPercent,
 } from './orderingPolicy.ts'
 import { GqlError } from './gqlError.ts'
@@ -356,4 +357,9 @@ test('the rounding step comes from the policy', () => {
     policy: DEFAULT_ORDERING_POLICY,
   })
   assert.equal(standard.payableCents, 1240)
+})
+
+test('an excluded postcode is shown with its town when the shop knows it', () => {
+  assert.equal(postcodeLabel('4610'), 'Beyne-Heusay (4610)')
+  assert.equal(postcodeLabel('4999'), '4999')
 })

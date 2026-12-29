@@ -231,6 +231,15 @@ export function deliveryFeeRows(policy: OrderingPolicy): DeliveryFeeRow[] {
   return rows
 }
 
+/** The towns of the postcodes the shop has excluded so far; a postcode without a name here is shown alone. */
+const TOWNS: Record<string, string> = { '4610': 'Beyne-Heusay' }
+
+/** A postcode with its town, for a sentence: "Beyne-Heusay (4610)". */
+export const postcodeLabel = (postcode: string): string => {
+  const town = TOWNS[postcode]
+  return town === undefined ? postcode : `${town} (${postcode})`
+}
+
 /** The pickup discount as a percentage for a label ("10"; "7.5" when it is not whole). */
 export const pickupDiscountPercent = (policy: OrderingPolicy): number =>
   policy.pickupDiscountRateBp / 100

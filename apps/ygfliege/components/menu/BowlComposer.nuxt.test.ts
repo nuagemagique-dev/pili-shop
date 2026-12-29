@@ -420,3 +420,20 @@ describe('"Sans bouillon" card of the broth step', () => {
     expect(ingredientCount(next, dry.tofu.id)).toBe('2')
   })
 })
+
+it('a sold-out broth or ingredient is greyed out and cannot be added', async () => {
+  const set = bowl()
+  set.tomato.isAvailable = false
+  set.tofu.isAvailable = false
+  const composer = await open(set)
+  const tomato = composer.get(`[data-testid="bowl-composer-choice-${set.tomato.id}"]`)
+  expect(tomato.attributes('disabled')).toBeDefined()
+  expect(tomato.text()).toContain(t('menu.unavailable'))
+  const addTofu = composer.get(`[data-testid="bowl-composer-choice-inc-${set.tofu.id}"]`)
+  expect(addTofu.attributes('disabled')).toBeDefined()
+  expect(composer.get(`[data-testid="bowl-composer-choice-${set.tofu.id}"]`).text()).toContain(
+    t('menu.unavailable'),
+  )
+  await addTofu.trigger('click')
+  expect(ingredientCount(composer, set.tofu.id)).toBe('0')
+})

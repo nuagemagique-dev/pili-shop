@@ -69,6 +69,7 @@ export const ORDER_COMPLETED_QUERY = /* GraphQL */ `
             }
             payment {
                 status
+                amountRefunded
             }
             ${ORDER_ITEMS_SELECTION}
         }
@@ -154,15 +155,14 @@ export function useOrderCompleted(orderId: string) {
        The pending id also gates a late persisted-state hydration, hence the watch on it. */
   let committed = false
   watch(
-    [phase, () => cartStore.pendingOrderId, () => order.value?.createdAt],
-    ([p, pendingOrderId, createdAt]) => {
+    [phase, () => cartStore.pendingOrderId],
+    ([p, pendingOrderId]) => {
       const commit = shouldCommitCart({
         phase: p,
         alreadyCommitted: committed,
         isClient: import.meta.client,
         orderId,
         pendingOrderId,
-        createdAt,
       })
       if (!commit) return
       committed = true
@@ -230,6 +230,10 @@ export function useOrderCompleted(orderId: string) {
           updatedAt
           estimatedReadyTime
           cancellationReason
+          payment {
+            status
+            amountRefunded
+          }
         }
       }
     `,

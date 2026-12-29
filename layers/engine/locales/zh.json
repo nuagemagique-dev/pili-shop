@@ -478,6 +478,9 @@
     "estimatedDeliveredTime": "预计送达时间：",
     "estimatedReadyTime": "预计取餐时间：",
     "orderCanceled": "您的订单已被取消。如需了解详情，请致电餐厅：__PHONE__。",
+    "orderFailed": "您的订单未能完成。如需了解详情，请致电餐厅：__PHONE__。",
+    "canceledTitle": "订单已取消",
+    "failedTitle": "订单未能完成",
     "notConfirmedYet": "您的订单尚未确认。您可以致电餐厅确认：",
     "cancellationReasonLabel": "原因：",
     "cancellationReasons": {
@@ -508,6 +511,7 @@
       "discount": "优惠",
       "rounding": "四舍五入",
       "paidOnline": "已在线支付",
+      "refunded": "已退款：{amount}",
       "cashDelivery": "送达时现金支付",
       "cashPickup": "取餐时现金支付",
       "cashWith": "您将支付现金 {amount}",
@@ -728,6 +732,7 @@
     "title": "常见问题",
     "subtitle": "关于 __BRAND__ 的常见问题解答",
     "stillHaveQuestions": "还有其他问题？",
+    "notDelivered": "我们不配送至 {areas}。",
     "contactUs": "联系我们",
     "schemaTitle": "常见问题 - __BRAND__",
     "schemaDescription": "关于 __BRAND__ 的常见问题 - 配送、营业时间、清真选项等",
@@ -735,7 +740,7 @@
     "questions": {
       "delivery": {
         "question": "你们提供配送吗？配送范围是什么？",
-        "answer": "是的，我们从位于列日 Rue de la Cathédrale 59 的餐厅提供配送。配送费按距离收取：<br><br>• 3 公里以内：<strong>免费</strong>（起送金额 25 欧元）<br>• 3–4 公里：1 欧元<br>• 4–5 公里：2 欧元<br>• 5–6 公里：3 欧元<br>• 6–7 公里：4 欧元<br>• 7–8 公里：5 欧元<br>• 8–9 公里：6 欧元<br><br>我们不配送至 Beyne-Heusay（4610）。<br><br>超过 9 公里的地址，订单满 130 欧元可配送，仅限电话订购：<strong>__PHONE__</strong>，无法在线下单。下单时可查看您的地址是否在配送范围内。"
+        "answer": "是的，我们从位于列日 Rue de la Cathédrale 59 的餐厅提供配送，起送金额 {minimum}。配送费按距离收取：<br><br>{deliveryFees}<br><br>{excludedAreas}超过 {distance} 公里的地址，订单满 130 欧元可配送，仅限电话订购：<strong>__PHONE__</strong>，无法在线下单。下单时可查看您的地址是否在配送范围内。"
       },
       "hours": {
         "question": "你们的营业时间是？",
@@ -759,7 +764,7 @@
       },
       "invoice": {
         "question": "如何申请发票？",
-        "answer": "所有发票申请必须在下单当天提出。请致电 <strong>__PHONE__</strong> 提出申请。"
+        "answer": "订单送达或取餐后，您可以自行下载发票：在您的账户中打开“所有订单”，选择订单，然后点击“下载发票”。如果您是电话订购，或有任何疑问，请致电 <strong>__PHONE__</strong>。"
       },
       "freshness": {
         "question": "你们的鱼新鲜吗？",
