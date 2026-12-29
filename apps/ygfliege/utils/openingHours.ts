@@ -1,60 +1,17 @@
 import type { BrandDayHours, BrandOpeningHours } from '#engine/types/brand'
+import { WEEK, type WeekDay } from '#engine/utils/openingHours'
 import { getBrusselsParts } from '#engine/utils/datetime'
 
 /*
- * Opening hours for the showcase pages (home hero, practical info): one line for identical days ("Tous les jours ·
- * 11h30 - 22h00" instead of the same hours seven times), and the state at a given moment (open until when, how far into
- * the day, or when it opens next). The hours come from the live restaurant config, else from brand.openingHours; the
- * clock is always Brussels (utils/datetime).
+ * The state of the showcase pages (home hero, practical info) at a given moment: open until when, how far into the day,
+ * or when it opens next. The clock is always Brussels (utils/datetime). The week's hours themselves are written by the
+ * engine (utils/openingHours).
  */
-
-export const WEEK = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-] as const
-export type WeekDay = (typeof WEEK)[number]
-
-/** Consecutive days that share the same hours (null: closed). */
-export interface HoursRun {
-  from: WeekDay
-  to: WeekDay
-  hours: BrandDayHours | null
-}
-
-const sameHours = (a: BrandDayHours | null, b: BrandDayHours | null): boolean =>
-  a === b ||
-  (a !== null &&
-    b !== null &&
-    a.open === b.open &&
-    a.close === b.close &&
-    (a.dinnerOpen ?? '') === (b.dinnerOpen ?? '') &&
-    (a.dinnerClose ?? '') === (b.dinnerClose ?? ''))
-
-/** The week, Monday first, as runs of identical days: seven identical days are one run (every day). */
-export const collapseHours = (hours: BrandOpeningHours): HoursRun[] => {
-  const runs: HoursRun[] = []
-  for (const day of WEEK) {
-    const today = hours[day] ?? null
-    const last = runs.at(-1)
-    if (last && sameHours(last.hours, today)) last.to = day
-    else runs.push({ from: day, to: day, hours: today })
-  }
-  return runs
-}
 
 export const toMinutes = (hm: string): number => {
   const [hour = 0, minute = 0] = hm.split(':').map(Number)
   return hour * 60 + minute
 }
-
-/** "11:30" as the locale writes it: "11h30" in French, "11:30" elsewhere. */
-export const formatHm = (hm: string, locale: string): string =>
-  locale.startsWith('fr') ? hm.replace(':', 'h') : hm
 
 /** A day's opening spans in minutes; a close at or before its opening runs past midnight. */
 const spans = (hours: BrandDayHours | null | undefined): [number, number][] => {

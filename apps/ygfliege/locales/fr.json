@@ -369,7 +369,6 @@
         "sat": "Samedi",
         "sun": "Dimanche"
       },
-      "hours": "11h30 - 22h00",
       "form_title": "Écrivez-nous",
       "social_title": "Suivez-nous",
       "address_title": "Adresse",
@@ -426,8 +425,7 @@
       "preorder": "commandez pour {time}",
       "onsiteOnly": "sur place et à emporter uniquement",
       "opensToday": "ouvre à {time}",
-      "opensOn": "ouvre {day} à {time}",
-      "everyDay": "Tous les jours"
+      "opensOn": "ouvre {day} à {time}"
     },
     "estimator": {
       "label": "Le prix au poids",
@@ -520,8 +518,7 @@
         "answer": "Aucun souci ! Notre comptoir regorge de légumes, de champignons, de tofu et de nouilles. Vous pouvez tout à fait composer un bol 100% végétal. N'hésitez pas à nous demander conseil pour le bouillon."
       },
       "hours": {
-        "question": "Vos horaires d'ouverture ?",
-        "answer": "Nous sommes ouverts tous les jours, du lundi au dimanche, de 11h30 à 22h00."
+        "question": "Vos horaires d'ouverture ?"
       },
       "delivery": {
         "question": "Livrez-vous ?",
@@ -538,8 +535,7 @@
     }
   },
   "contact": {
-    "address": "Rue de la Cathédrale 45, Liège, Belgique",
-    "closedTuesday": "Ouvert 7j/7"
+    "address": "Rue de la Cathédrale 45, Liège, Belgique"
   },
   "composer": {
     "eyebrow": "Composez votre bol",

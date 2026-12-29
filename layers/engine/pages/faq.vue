@@ -35,7 +35,7 @@
         >
           {{ faq.question }}
         </summary>
-        <!-- Safe: content sourced from i18n translation files, not user input -->
+        <!-- Safe: content sourced from i18n translation files; the opening hours in it are escaped -->
         <div class="mt-3 text-neutral-700 leading-relaxed" v-html="faq.answer"></div>
       </details>
     </div>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { type HoursLine, useOpeningHours } from '#engine/composables/useOpeningHours'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
 import { useLocalizedUrl } from '#engine/composables/useLocalizedUrl'
 definePageMeta({
@@ -60,6 +61,18 @@ definePageMeta({
 const { t } = useI18n()
 const localizedUrl = useLocalizedUrl()
 const { policyParams } = useOrderingPolicy()
+const { week, exceptions } = useOpeningHours()
+
+const bullets = (lines: HoursLine[]) =>
+  lines
+    .map(({ days, hours }) => `• ${t('openingHours.line', { days, hours })}`)
+    .map((line) => line.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
+    .join('<br>')
+const hours = computed(() =>
+  exceptions.value.length
+    ? `${bullets(week.value)}<br><br>${t('openingHours.exceptions')}<br>${bullets(exceptions.value)}`
+    : bullets(week.value),
+)
 
 // FAQ data. Each brand lists its own `faq.questions.*` keys in brand.faqQuestions.
 const DEFAULT_QUESTIONS = ['delivery', 'hours', 'payment', 'allergens']
@@ -67,7 +80,10 @@ const questionKeys = useAppConfig().brand.faqQuestions ?? DEFAULT_QUESTIONS
 const faqs = computed(() =>
   questionKeys.map((key: string) => ({
     question: t(`faq.questions.${key}.question`),
-    answer: t(`faq.questions.${key}.answer`, policyParams.value),
+    answer: t(`faq.questions.${key}.answer`, {
+      ...policyParams.value,
+      hours: hours.value,
+    }),
   })),
 )
 

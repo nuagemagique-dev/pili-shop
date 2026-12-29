@@ -369,7 +369,6 @@
         "sat": "Saturday",
         "sun": "Sunday"
       },
-      "hours": "11:30 AM - 10:00 PM",
       "form_title": "Write to us",
       "social_title": "Follow us",
       "address_title": "Address",
@@ -426,8 +425,7 @@
       "preorder": "order for {time}",
       "onsiteOnly": "dine-in and takeaway only",
       "opensToday": "opens at {time}",
-      "opensOn": "opens {day} at {time}",
-      "everyDay": "Every day"
+      "opensOn": "opens {day} at {time}"
     },
     "estimator": {
       "label": "Priced by weight",
@@ -520,8 +518,7 @@
         "answer": "No problem! Our counter is full of vegetables, mushrooms, tofu and noodles, so you can easily build a 100% plant-based bowl. Just ask us which broth to go for."
       },
       "hours": {
-        "question": "Your opening hours?",
-        "answer": "We are open every day, Monday to Sunday, from 11:30 AM to 10:00 PM."
+        "question": "Your opening hours?"
       },
       "delivery": {
         "question": "Do you deliver?",
@@ -538,8 +535,7 @@
     }
   },
   "contact": {
-    "address": "Rue de la Cathédrale 45, Liège, Belgium",
-    "closedTuesday": "Open 7 days a week"
+    "address": "Rue de la Cathédrale 45, Liège, Belgium"
   },
   "composer": {
     "eyebrow": "Build your bowl",

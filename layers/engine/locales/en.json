@@ -64,9 +64,6 @@
     "openingHoursTitle": "Opening hours",
     "followUs": "Follow us",
     "reservationNotice": "We do not take reservations by email. To book a table, please call us.",
-    "weekdays": "Monday – Friday",
-    "weekends": "Saturday – Sunday",
-    "closedTuesday": "Closed on Tuesdays",
     "mapTitle": "Map: location of {name}"
   },
   "about": {
@@ -503,7 +500,7 @@
       "tryAgain": "Try again",
       "verifying": "Verifying your payment…",
       "awaitingConfirmationTitle": "Confirming your payment",
-      "awaitingConfirmationBody": "We haven’t received the payment confirmation yet. This page will update automatically. If you were charged, don’t pay again: contact us on {phone}.",
+      "awaitingConfirmationBody": "We haven’t received the payment confirmation yet. This page will update automatically. If you were charged, don’t pay again: contact us on <strong>__PHONE__</strong>.",
       "callUs": "Call the restaurant"
     },
     "receipt": {
@@ -721,6 +718,12 @@
     "accept": "Accept",
     "acceptAria": "Accept cookies"
   },
+  "openingHours": {
+    "everyDay": "Every day",
+    "closed": "Closed",
+    "line": "{days}: {hours}",
+    "exceptions": "Special opening hours"
+  },
   "faq": {
     "title": "Frequently Asked Questions",
     "subtitle": "Find answers to your questions about __BRAND__",
@@ -732,11 +735,11 @@
     "questions": {
       "delivery": {
         "question": "Do you deliver? What is the delivery area?",
-        "answer": "Yes, we deliver from our restaurant at Rue de la Cathédrale 59, Liège. Delivery fees depend on the distance:<br><br>• Under 3 km: <strong>free</strong> (minimum order €25)<br>• 3–4 km: €1<br>• 4–5 km: €2<br>• 5–6 km: €3<br>• 6–7 km: €4<br>• 7–8 km: €5<br>• 8–9 km: €6<br><br>Beyond 9 km, delivery is not available unless your order is €130 or more. You can check your address when placing an order."
+        "answer": "Yes, we deliver from our restaurant at Rue de la Cathédrale 59, Liège. Delivery fees depend on the distance:<br><br>• Under 3 km: <strong>free</strong> (minimum order €25)<br>• 3–4 km: €1<br>• 4–5 km: €2<br>• 5–6 km: €3<br>• 6–7 km: €4<br>• 7–8 km: €5<br>• 8–9 km: €6<br><br>We do not deliver to Beyne-Heusay (4610).<br><br>Beyond 9 km, we deliver orders of €130 or more, by phone only on <strong>__PHONE__</strong>: these orders cannot be placed online. You can check your address when placing an order."
       },
       "hours": {
         "question": "What are your opening hours?",
-        "answer": "We are open Monday to Friday from 12:00 to 14:30 and 18:00 to 22:30. Saturday and Sunday from 12:00 to 15:00 and 18:00 to 23:00. We are closed on Tuesdays."
+        "answer": "Our opening hours:<br><br>{hours}"
       },
       "halal": {
         "question": "Do you offer halal options?",
