@@ -479,6 +479,7 @@
     "liveTracking": "Live tracking: the status updates automatically",
     "estimatedDeliveredTime": "Estimated delivery time:",
     "estimatedReadyTime": "Estimated pickup time:",
+    "requestedTime": "Requested time:",
     "orderCanceled": "Your order has been cancelled. Please contact the restaurant on __PHONE__ for more information.",
     "orderFailed": "Your order could not be completed. Please contact the restaurant on __PHONE__ for more information.",
     "canceledTitle": "Order cancelled",
@@ -802,7 +803,7 @@
   },
   "ordering": {
     "closedPreorder": "We're closed right now. Order now for {time}.",
-    "advanceOpen": "You can already order for {days}.",
+    "advanceOpen": "You can already order for {days}. You choose the date at checkout.",
     "loadFailed": "We couldn't check whether ordering is open."
   },
   "orderStatus": {

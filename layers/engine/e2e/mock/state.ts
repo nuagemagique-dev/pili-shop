@@ -50,6 +50,7 @@ export interface MockOrder {
   couponCode: string | null
   cashPaymentAmount: string | null
   estimatedReadyTime: string | null
+  preferredReadyTime: string | null
   addressExtra: string | null
   orderNote: string | null
   orderExtra: unknown
@@ -275,6 +276,7 @@ export class MockState {
       couponCode: null,
       cashPaymentAmount: null,
       estimatedReadyTime: null,
+      preferredReadyTime: null,
       addressExtra: null,
       orderNote: null,
       orderExtra: null,

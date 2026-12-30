@@ -173,7 +173,8 @@
 
         <!-- Estimated time badge -->
         <div
-          v-if="!ending && order.estimatedReadyTime"
+          v-if="!ending && readyTime"
+          data-testid="order-ready-time"
           class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tsb-four text-sm font-medium text-primary-700 oc-stagger-3"
         >
           <svg
@@ -189,13 +190,16 @@
             <polyline points="12 6 12 12 16 14" />
           </svg>
           <span>
-            <template v-if="order.type === 'DELIVERY'">
+            <template v-if="!order.estimatedReadyTime">
+              {{ $t('orderCompleted.requestedTime') }}
+            </template>
+            <template v-else-if="order.type === 'DELIVERY'">
               {{ $t('orderCompleted.estimatedDeliveredTime') }}
             </template>
             <template v-else>
               {{ $t('orderCompleted.estimatedReadyTime') }}
             </template>
-            <strong>&nbsp;{{ formatEstimatedTime(order.estimatedReadyTime) }}</strong>
+            <strong>&nbsp;{{ formatEstimatedTime(readyTime) }}</strong>
           </span>
         </div>
       </div>
@@ -388,6 +392,11 @@ const {
   resolvingPayment,
   liveUpdate,
 } = useOrderCompleted(orderId)
+
+/** The kitchen's time once it accepted the order, until then the one the customer asked for. */
+const readyTime = computed(
+  () => order.value?.estimatedReadyTime ?? order.value?.preferredReadyTime ?? null,
+)
 
 const { orderItemSegments, orderItemChoice } = useOrderItemLabel()
 

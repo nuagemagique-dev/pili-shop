@@ -479,6 +479,7 @@
     "liveTracking": "Live opvolging: de status wordt automatisch bijgewerkt",
     "estimatedDeliveredTime": "Geschatte leveringstijd:",
     "estimatedReadyTime": "Geschatte afhaaltijd:",
+    "requestedTime": "Gewenste tijd:",
     "orderCanceled": "Uw bestelling is geannuleerd. Neem contact op met het restaurant via __PHONE__ voor meer informatie.",
     "orderFailed": "Uw bestelling kon niet worden afgerond. Neem contact op met het restaurant via __PHONE__ voor meer informatie.",
     "canceledTitle": "Bestelling geannuleerd",
@@ -802,7 +803,7 @@
   },
   "ordering": {
     "closedPreorder": "We zijn momenteel gesloten. Bestel nu voor {time}.",
-    "advanceOpen": "U kunt al bestellen voor {days}.",
+    "advanceOpen": "U kunt al bestellen voor {days}. U kiest de datum bij het afrekenen.",
     "loadFailed": "We konden niet controleren of bestellen mogelijk is."
   },
   "orderStatus": {

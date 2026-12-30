@@ -60,6 +60,24 @@ describe('the confirmation page of an order that is over', () => {
     expect(page.text()).toContain('Votre commande a bien été enregistrée')
     expect(page.text()).toContain('Heure estimée')
   })
+
+  it('an order placed ahead shows the day and time asked for until the kitchen answers', async () => {
+    const page = await open({
+      status: 'PENDING',
+      isOnlinePayment: false,
+      payment: null,
+      estimatedReadyTime: null,
+      preferredReadyTime: '2026-12-31T11:30:00Z',
+    })
+    const badge = page.get('[data-testid="order-ready-time"]').text()
+    expect(badge).toContain('Heure souhaitée')
+    expect(badge).toContain('31/12/2026, 12:30')
+  })
+
+  it('an order for as soon as possible shows no time before the kitchen answers', async () => {
+    const page = await open({ status: 'PENDING', isOnlinePayment: false, estimatedReadyTime: null })
+    expect(page.find('[data-testid="order-ready-time"]').exists()).toBe(false)
+  })
 })
 
 describe('a refund', () => {

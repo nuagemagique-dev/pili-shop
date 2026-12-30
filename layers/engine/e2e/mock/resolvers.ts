@@ -106,7 +106,11 @@ function createOrder(context: RequestContext, args: Record<string, unknown>) {
     totalPrice: priced.total,
     couponCode: input.couponCode ?? null,
     cashPaymentAmount: (input.cashPaymentAmount as string | null | undefined) ?? null,
-    estimatedReadyTime: new Date(Date.now() + 20 * 60_000).toISOString(),
+    // An order for a chosen time gets its estimate from the kitchen, once accepted.
+    estimatedReadyTime: input.preferredReadyTime
+      ? null
+      : new Date(Date.now() + 20 * 60_000).toISOString(),
+    preferredReadyTime: (input.preferredReadyTime as string | null | undefined) ?? null,
     addressExtra: (input.addressExtra as string | null | undefined) ?? null,
     orderNote: (input.orderNote as string | null | undefined) ?? null,
     orderExtra: input.orderExtra ?? null,

@@ -204,6 +204,8 @@ export interface Order {
   /** The online-payment fee; null/"0" for cash. */
   transactionFee?: string | null
   estimatedReadyTime: string | null
+  /** What the customer asked for at checkout; null for "as soon as possible". */
+  preferredReadyTime?: string | null
   id: string
   isOnlinePayment: boolean
   orderExtra: { name: string | null; options: string[] | null }[] | null
