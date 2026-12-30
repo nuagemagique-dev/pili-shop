@@ -55,16 +55,16 @@ const isMissingErrorCodeField = (err: unknown): boolean => {
  */
 export function useCouponCode() {
   const cartStore = useCartStore()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { policy } = useOrderingPolicy()
   const { mutate: validate } = useGqlMutation<{ validateCoupon: CouponValidation }>(VALIDATE_COUPON)
   const { mutate: validateLegacy } = useGqlMutation<{ validateCoupon: CouponValidation }>(
     VALIDATE_COUPON_LEGACY,
   )
 
-  const request = async (code: string): Promise<CouponValidation> => {
+  const request = async (code: string, goodsCents: number): Promise<CouponValidation> => {
     // The coupon is checked against the goods subtotal; the backend rechecks it on the real order.
-    const variables = { code, orderAmount: centsToDecimalString(cartStore.subtotalCents) }
+    const variables = { code, orderAmount: centsToDecimalString(goodsCents) }
     if (serverHasErrorCode) {
       try {
         return (await validate(variables)).validateCoupon
@@ -79,14 +79,18 @@ export function useCouponCode() {
   const apply = async (rawCode: string): Promise<string | null> => {
     const code = rawCode.trim()
     if (!code) return null
+    const goodsCents = cartStore.subtotalCents
     try {
-      const validation = await request(code)
+      const validation = await request(code, goodsCents)
       if (validation.valid) {
         cartStore.couponCode = code
         cartStore.couponDiscountCents = toCents(validation.discountAmount)
         return null
       }
-      const refusal = describeCouponRefusal(validation, policy.value)
+      const refusal = describeCouponRefusal(validation, policy.value, {
+        goodsCents,
+        locale: locale.value,
+      })
       return t(refusal.key, refusal.params ?? {})
     } catch (err: unknown) {
       reportError(err, 'coupon.validate')

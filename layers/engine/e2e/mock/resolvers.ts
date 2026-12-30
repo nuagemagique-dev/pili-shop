@@ -213,7 +213,9 @@ export const operations: Operations = {
         return {
           valid: false,
           discountAmount: '0.00',
-          errorMessage: result.errorCode,
+          errorMessage: result.minimum
+            ? `minimum order amount of ${Number(result.minimum)} not met`
+            : result.errorCode,
           errorCode: result.errorCode,
         }
       }

@@ -1,6 +1,6 @@
 import { DEFAULT_ORDERING_POLICY, type OrderingPolicy, deliveryMaxKm } from './orderingPolicy.ts'
 import { GQL_HTTP_ERROR, GQL_NETWORK_ERROR, unwrapGqlError } from './gqlError.ts'
-import { centsToEuros } from './money.ts'
+import { centsToEuros, formatCentsForLocale, toCents } from './money.ts'
 
 /*
  * The single code -> i18n key table for backend errors (tsb-service
@@ -115,6 +115,7 @@ export const GQL_ERROR_KEYS: string[] = [
   ...new Set([
     ...Object.values(CODE_TABLE).map((describe) => describe({}, DEFAULT_ORDERING_POLICY).key),
     'notify.errors.serverError',
+    'notify.errors.couponMinOrderMissing',
   ]),
 ]
 
@@ -209,17 +210,51 @@ export interface CouponValidationResult {
   valid: boolean
   errorMessage?: string | null
   errorCode?: string | null
+  /** Euros ("40.00"), from the quote's COUPON_MIN_ORDER_NOT_MET issue. */
+  minimum?: string | null
+}
+
+/** What the customer has in the basket, to say how much is missing for the minimum of a code. */
+export interface CouponBasket {
+  /** The goods alone, without the delivery fee: what the backend compares with the minimum. */
+  goodsCents: number
+  locale: string
+}
+
+/**
+ * The minimum of a code, in cents. `validateCoupon` has no field for it: the number is read from its
+ * English message ("minimum order amount of 40 not met"), the text itself is never shown.
+ */
+function couponMinimumCents(result: CouponValidationResult): number {
+  const fromMessage = /minimum order amount of (?<euros>\d+(?:\.\d+)?) not met/u.exec(
+    result.errorMessage ?? '',
+  )?.groups?.euros
+  return toCents(result.minimum ?? fromMessage)
 }
 
 /** The message for a coupon the backend refused (`valid: false`), same rules as `describeGqlError`. */
 export function describeCouponRefusal(
   result: CouponValidationResult,
   policy: OrderingPolicy,
+  basket?: CouponBasket,
 ): GqlErrorDescriptor {
   const message = result.errorMessage
   const code =
     result.errorCode ??
     (message !== undefined && message !== null && message !== '' ? legacyCodeOf(message) : null)
+  if (code === 'COUPON_MIN_ORDER_NOT_MET' && basket) {
+    const minimumCents = couponMinimumCents(result)
+    const missingCents = minimumCents - basket.goodsCents
+    // An unknown minimum, or a basket that moved past it meanwhile: the sentence without amounts.
+    if (minimumCents > 0 && missingCents > 0)
+      return {
+        key: 'notify.errors.couponMinOrderMissing',
+        params: {
+          minimum: formatCentsForLocale(minimumCents, basket.locale),
+          missing: formatCentsForLocale(missingCents, basket.locale),
+        },
+      }
+  }
   const describe = code !== null && code !== '' ? CODE_TABLE[code] : undefined
   return describe ? describe({}, policy) : { key: 'coupon.invalid' }
 }

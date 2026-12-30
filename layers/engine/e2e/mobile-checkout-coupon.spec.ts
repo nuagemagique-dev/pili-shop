@@ -136,7 +136,7 @@ test.describe('Promo codes at checkout', () => {
   test('a code whose minimum order is not met says so', async ({ authenticatedPage: page }) => {
     await apply(page, 'BIGSPENDER') // Needs 200,00 of goods
     await expect(page.getByTestId('coupon-error')).toHaveText(
-      'Ce code promo demande un montant de commande plus élevé.',
+      /^Ce code promo est valable dès 200,00\s€ de commande, hors frais de livraison\. Il manque \d+,\d\d\s€\.$/u,
     )
     await expect(page.getByTestId('coupon-applied')).toHaveCount(0)
   })

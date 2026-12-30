@@ -114,6 +114,22 @@ describe('apply', () => {
     },
   )
 
+  it('a basket under the minimum of the code names the minimum and what is missing', async () => {
+    gqlFetch.mockResolvedValue(
+      validation({
+        valid: false,
+        errorCode: 'COUPON_MIN_ORDER_NOT_MET',
+        errorMessage: 'minimum order amount of 40 not met',
+      }),
+    )
+    const { apply } = await load()
+    const message = (await apply('MERCI'))?.replaceAll(/\s/gu, ' ')
+    expect(message).toBe(
+      'notify.errors.couponMinOrderMissing{"minimum":"40,00 €","missing":"10,00 €"}',
+    )
+    expect(cart.couponCode).toBeNull()
+  })
+
   it('a refusal without any usable code is simply "invalid code", never the backend English text', async () => {
     gqlFetch.mockResolvedValue(
       validation({ valid: false, errorCode: null, errorMessage: 'something unheard of' }),

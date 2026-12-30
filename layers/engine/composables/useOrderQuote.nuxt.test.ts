@@ -448,6 +448,20 @@ describe('the coupon of the cart follows each quote', () => {
     notifications.dismiss()
   })
 
+  it('a basket that fell under the minimum of its coupon is told the minimum and what is missing', async () => {
+    const { cart, notifications } = await withCoupon({
+      ...couponQuote({ valid: false, errorCode: 'COUPON_MIN_ORDER_NOT_MET' }),
+      subtotal: '27.50',
+      issues: [{ code: 'COUPON_MIN_ORDER_NOT_MET', minimum: '40' }],
+    })
+    expect(cart.couponCode).toBeNull()
+    const message = notifications.current?.message.replaceAll(/\s/gu, ' ')
+    expect(message).toContain('couponMinOrderMissing')
+    expect(message).toContain('40,00 €')
+    expect(message).toContain('12,50 €')
+    notifications.dismiss()
+  })
+
   it('a refusal the table does not know is reported as "invalid"', async () => {
     const { cart, notifications } = await withCoupon(
       couponQuote({ valid: false, errorCode: 'COUPON_SOMETHING_NEW' }),
