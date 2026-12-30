@@ -52,6 +52,11 @@
         />
       </div>
 
+      <!-- While only a day in advance is left, the banner above already names it -->
+      <div v-if="advanceDays.length > 0 && !advanceOnly" class="max-w-7xl mx-auto mt-4 px-4">
+        <AdvanceOrderNotice :days="advanceDays" />
+      </div>
+
       <!-- Sticky search header. The dietary filter chips and the category
                  tab strip that used to live here were removed deliberately: the
                  menu is ~30 products across 6 short sections, so scanning beats
@@ -413,6 +418,7 @@ import { useCartStore } from '#engine/stores/cart'
 import { useDebounce, useEventBus, useMediaQuery, useMounted } from '@vueuse/core'
 import LoadError from '#engine/components/LoadError.vue'
 import { useBodyScrollLock } from '#engine/composables/useBodyScrollLock'
+import AdvanceOrderNotice from '#engine/components/AdvanceOrderNotice.vue'
 import { useOrderingAvailability } from '#engine/composables/useOrderingAvailability'
 import { useTracking } from '#engine/composables/useTracking'
 import { buildMenuSchema } from '#engine/utils/menuSchema'
@@ -547,6 +553,8 @@ const [
     isPreorderOnly,
     isOrderingDisabled,
     preorderTime,
+    advanceDays,
+    advanceOnly,
     loadFailed: configLoadFailed,
     pending: configPending,
     retry: retryConfig,

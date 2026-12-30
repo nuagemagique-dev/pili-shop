@@ -16,6 +16,11 @@ vi.mock('#engine/composables/useRestaurantConfig', async (importOriginal) => ({
   useRestaurantConfig: request.useRestaurantConfig,
 }))
 
+vi.mock('#engine/composables/useDateLocale', async () => {
+  const { ref: vueRef } = await import('vue')
+  return { useDateLocale: () => vueRef('fr-BE') }
+})
+
 const { useRestaurantConfigState } = await import('#engine/composables/useRestaurantConfig')
 const { useOrderingAvailability } = await import('#engine/composables/useOrderingAvailability')
 
@@ -128,6 +133,30 @@ describe('the statuses', () => {
     expect(a.isPreorderOnly.value).toBe(false)
     expect(a.preorderTime.value).toBeNull()
     expect(a.firstSlotLabel.value).toBe('19:30')
+  })
+
+  it('a day open to orders in advance: named when nothing is left today, apart while today can be ordered for', async () => {
+    const advanceOrderDays = [
+      {
+        date: '2026-10-08',
+        slots: [{ ...slot('12:00', 12), value: '2026-10-08T12:00:00+02:00' }],
+      },
+    ]
+    serve(config({ advanceOrderDays }))
+    const a = await mount()
+    expect(a.isAvailable.value).toBe(true)
+    expect(a.isClosed.value).toBe(false)
+    expect(a.advanceOnly.value).toBe(true)
+    expect(a.preorderTime.value).toBe('jeudi 8 octobre 12:00')
+
+    serve(config({ advanceOrderDays, availableSlotsToday: [slot('19:30', 19, 30)] }))
+    expect(a.preorderTime.value).toBe('19:30')
+    expect(a.advanceOnly.value).toBe(false)
+    expect(a.advanceDays.value).toEqual(advanceOrderDays)
+
+    serve(config({ advanceOrderDays, orderingEnabled: false }))
+    expect(a.isAvailable.value).toBe(false)
+    expect(a.advanceDays.value).toEqual([])
   })
 
   it('pre-order only: closed right now but a slot today can be booked, with its time advertised', async () => {

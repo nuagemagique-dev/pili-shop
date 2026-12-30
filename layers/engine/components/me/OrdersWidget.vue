@@ -228,7 +228,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
                   </svg>
                   <span class="text-xs font-medium text-amber-800 tabular-nums"
-                    >~{{ formatReadyTime(getTrackedOrder(order).estimatedReadyTime!) }}</span
+                    >~{{
+                      formatReadyTime(getTrackedOrder(order).estimatedReadyTime!, order.createdAt)
+                    }}</span
                   >
                 </div>
 
@@ -678,7 +680,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { formatDateTime, formatTime } from '#engine/utils/datetime'
+import { formatDateTime, formatTime, isSameBrusselsDay } from '#engine/utils/datetime'
 import { isOrderCompleted, useOrderTracking } from '#engine/composables/useOrderTracking'
 import LoadError from '#engine/components/LoadError.vue'
 import OrderRefundLine from '#engine/components/order/OrderRefundLine.vue'
@@ -705,7 +707,11 @@ const dateLocale = useDateLocale()
 
 const formatDate = (iso: string) => formatDateTime(iso, dateLocale.value)
 
-const formatReadyTime = (iso: string) => formatTime(iso, dateLocale.value)
+/** With its day when the order was placed ahead for another one. */
+const formatReadyTime = (iso: string, createdAt: string) =>
+  isSameBrusselsDay(new Date(iso), new Date(createdAt))
+    ? formatTime(iso, dateLocale.value)
+    : formatDateTime(iso, dateLocale.value)
 
 // ── Data ──
 

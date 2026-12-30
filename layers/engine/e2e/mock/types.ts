@@ -12,6 +12,8 @@ export type RestaurantMode =
   | 'open'
   /** Ordering enabled but closed right now, with today's slots still bookable ("preorder"). */
   | 'scheduled-only'
+  /** Open, and the day after tomorrow can already be ordered for. */
+  | 'advance'
   /** Ordering enabled, closed, nothing bookable. */
   | 'closed'
   /** Ordering switched off by the restaurant. */

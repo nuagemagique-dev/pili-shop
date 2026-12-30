@@ -2,6 +2,7 @@
 // Run: `vp test run layers/engine/utils/orderingAvailability.test.mjs`.
 
 import {
+  bookableAdvanceDays,
   bookableSlots,
   canPlaceOrder,
   orderingStatus,
@@ -141,4 +142,23 @@ test("the preparation floor is the policy's, not a constant", () => {
     ).map((s) => s.label),
     ['edge'],
   )
+})
+
+test('closed for today, with a later day open to orders in advance: a pre-order', () => {
+  const eve = { date: '2026-12-31', slots: [slot(20), slot(2880, '19:00')] }
+  const config = {
+    orderingEnabled: true,
+    isOrderingCurrentlyOpen: false,
+    availableSlotsToday: [],
+    advanceOrderDays: [eve],
+  }
+  assert.equal(orderingStatus(config, NOW, policy), 'preorder')
+  assert.equal(canPlaceOrder(config, NOW, policy), true)
+  assert.equal(orderingStatus({ ...config, orderingEnabled: false }, NOW, policy), 'disabled')
+  const clock = { preparationMinutes: 30, nowMs: NOW }
+  // Past times go, and a day left without any goes with them.
+  assert.deepEqual(bookableAdvanceDays([eve, { date: 'x', slots: [slot(5)] }], clock, policy), [
+    { date: '2026-12-31', slots: [slot(2880, '19:00')] },
+  ])
+  assert.deepEqual(bookableAdvanceDays(undefined, clock, policy), [])
 })

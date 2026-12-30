@@ -41,6 +41,13 @@ const RESTAURANT_STATUS = /* GraphQL */ `
         label
         value
       }
+      advanceOrderDays {
+        date
+        slots {
+          label
+          value
+        }
+      }
     }
   }
 `

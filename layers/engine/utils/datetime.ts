@@ -28,6 +28,16 @@ export function formatDayMonth(iso: string, locale: string): string {
   }).format(new Date(iso))
 }
 
+/** Weekday, day and month ("jeudi 31 décembre"), for a day in the next weeks. */
+export function formatWeekdayDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: RESTAURANT_TZ,
+  }).format(new Date(iso))
+}
+
 export function formatDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',

@@ -397,6 +397,8 @@
     "addAddress": "Ajouter une adresse",
     "addressComment": "Précisions sur l'adresse",
     "addressCommentPlaceholder": "ex. 2e étage, sonnez deux fois",
+    "orderDay": "Jour",
+    "today": "Aujourd'hui",
     "preferredTime": "Heure souhaitée",
     "asapDelivery": "Dès que possible (40–60 min)",
     "asapDeliveryShort": "Au plus vite (40–60 min)",
@@ -552,7 +554,7 @@
       "slotExpiredAutoReset": "Votre créneau horaire a expiré. L'heure a été réinitialisée.",
       "slotTooSoon": "Le créneau sélectionné est trop proche. Veuillez choisir une heure plus tardive.",
       "slotOutsideHours": "Le créneau sélectionné est en dehors des horaires d'ouverture.",
-      "slotNotToday": "Le créneau doit être pour aujourd'hui.",
+      "slotNotToday": "Le créneau doit être pour aujourd'hui ou pour un jour ouvert aux commandes à l'avance.",
       "slotNotAligned": "Le créneau doit être aligné sur des intervalles de 15 minutes.",
       "orderingClosedToday": "Les commandes sont fermées aujourd'hui.",
       "tooManyRequests": "Trop de tentatives. Veuillez patienter quelques minutes avant de réessayer.",
@@ -800,6 +802,7 @@
   },
   "ordering": {
     "closedPreorder": "Nous sommes fermés pour le moment. Commandez dès maintenant pour {time}.",
+    "advanceOpen": "Vous pouvez déjà commander pour {days}.",
     "loadFailed": "Impossible de vérifier si les commandes sont ouvertes."
   },
   "orderStatus": {

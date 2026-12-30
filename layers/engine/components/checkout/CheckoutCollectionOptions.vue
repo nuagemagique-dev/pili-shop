@@ -176,15 +176,29 @@
         {{ $t('checkout.orderDisabled', 'Ordering is temporarily disabled.') }}
       </p>
 
-      <!-- Restaurant closed and no same-day slots -->
-      <p
-        v-else-if="!isOpen && availableFixedSlots.length === 0"
-        class="text-primary-700 font-semibold"
-      >
+      <!-- Restaurant closed and no slot left, today or on a day open to orders in advance -->
+      <p v-else-if="!isOpen && allSlots.length === 0" class="text-primary-700 font-semibold">
         {{ $t('checkout.noRemainingSlotsToday', 'No remaining time slots for today.') }}
       </p>
       <div v-else>
-        <p v-if="!isOpen" class="text-amber-800 text-sm mb-2">
+        <!-- The day, once the restaurant opened one to orders in advance (New Year's Eve) -->
+        <template v-if="advanceDays.length > 0">
+          <label for="checkout-order-day" class="block text-sm font-medium text-neutral-700 mb-2">
+            {{ $t('checkout.orderDay') }}
+          </label>
+          <select
+            id="checkout-order-day"
+            v-model="selectedDay"
+            data-testid="checkout-order-day"
+            class="field mt-1 mb-4 block min-h-11 text-base sm:text-sm"
+          >
+            <option v-if="todayAvailable" :value="TODAY">{{ $t('checkout.today') }}</option>
+            <option v-for="day in advanceDays" :key="day.date" :value="day.date">
+              {{ formatWeekdayDate(day.slots[0]!.value, dateLocale) }}
+            </option>
+          </select>
+        </template>
+        <p v-if="!isOpen && selectedDay === TODAY" class="text-amber-800 text-sm mb-2">
           {{
             $t(
               'checkout.asapUnavailableWhileClosed',
@@ -238,8 +252,8 @@
           data-testid="checkout-preferred-time"
           class="field mt-1 block min-h-11 text-base sm:text-sm"
         >
-          <option v-if="isOpen" value="ASAP">{{ asapLabel }}</option>
-          <option v-for="slot in availableFixedSlots" :key="slot.value" :value="slot.value">
+          <option v-if="asapOffered" value="ASAP">{{ asapLabel }}</option>
+          <option v-for="slot in daySlots" :key="slot.value" :value="slot.value">
             {{ slot.label }}
           </option>
         </select>
@@ -253,13 +267,18 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { BrandConfig } from '#engine/types/brand'
 import CheckoutPhoneCapture from '#engine/components/checkout/CheckoutPhoneCapture.vue'
 import type { RestaurantTimeSlot } from '#engine/composables/useRestaurantConfig'
-import { bookableSlots } from '#engine/utils/orderingAvailability'
+import {
+  type AdvanceOrderDay,
+  bookableAdvanceDays,
+  bookableSlots,
+} from '#engine/utils/orderingAvailability'
 import { useMediaQuery } from '@vueuse/core'
 import { deliveryZoneStatus } from '#engine/lib/delivery'
 import { formatAddress } from '#engine/utils/utils'
-import { getBrusselsParts } from '#engine/utils/datetime'
+import { formatWeekdayDate, getBrusselsParts } from '#engine/utils/datetime'
 import { useAppConfig } from '#imports'
 import { useCartStore } from '#engine/stores/cart'
+import { useDateLocale } from '#engine/composables/useDateLocale'
 import { useDeliveryMode } from '#engine/composables/useDeliveryMode'
 import { useI18n } from 'vue-i18n'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
@@ -277,12 +296,15 @@ const {
   orderingEnabled,
   isCurrentlyOpen,
   availableSlotsToday = undefined,
+  advanceOrderDays = undefined,
   preparationMinutes = undefined,
 } = defineProps<{
   openingHours?: Record<string, OpeningHourEntry | null>
   orderingEnabled?: boolean
   isCurrentlyOpen?: boolean
   availableSlotsToday?: RestaurantTimeSlot[]
+  /** The days after today that can be ordered for now. */
+  advanceOrderDays?: AdvanceOrderDay<RestaurantTimeSlot>[]
   preparationMinutes?: number
 }>()
 
@@ -376,14 +398,17 @@ const toMins = (hm: string) => {
 }
 
 // Filter out slots that are in the past or within the preparation buffer (the same cut-off the checkout gate applies, see utils/orderingAvailability.ts).
-const availableFixedSlots = computed<RestaurantTimeSlot[]>(
-  () =>
-    bookableSlots(
-      availableSlotsToday,
-      { preparationMinutes, nowMs: now.value.getTime() },
-      policy.value,
-    ) as RestaurantTimeSlot[],
+const slotsAt = computed(() => ({ preparationMinutes, nowMs: now.value.getTime() }))
+const availableFixedSlots = computed(() =>
+  bookableSlots(availableSlotsToday, slotsAt.value, policy.value),
 )
+const advanceDays = computed(() =>
+  bookableAdvanceDays(advanceOrderDays, slotsAt.value, policy.value),
+)
+const allSlots = computed(() => [
+  ...availableFixedSlots.value,
+  ...advanceDays.value.flatMap((day) => day.slots),
+])
 
 // Selected preferred time binding
 const preferredReadyTime = computed<string>({
@@ -422,6 +447,32 @@ const isOpen = computed(() => {
   })
 })
 
+/*
+ * The day shown is the day of the chosen time, so the two cannot disagree: choosing a day chooses its first time (as
+ * soon as possible for today, while open).
+ */
+const TODAY = 'today'
+const dateLocale = useDateLocale()
+const todayAvailable = computed(() => isOpen.value || availableFixedSlots.value.length > 0)
+const chosenAdvanceDay = computed(() =>
+  advanceDays.value.find((day) =>
+    day.slots.some((slot) => slot.value === cartStore.preferredReadyTime),
+  ),
+)
+const selectedDay = computed<string>({
+  get: () => chosenAdvanceDay.value?.date ?? TODAY,
+  set: (date) => {
+    const slots =
+      date === TODAY
+        ? availableFixedSlots.value
+        : advanceDays.value.find((day) => day.date === date)?.slots
+    preferredReadyTime.value =
+      date === TODAY && isOpen.value ? 'ASAP' : (slots?.[0]?.value ?? 'ASAP')
+  },
+})
+const daySlots = computed(() => chosenAdvanceDay.value?.slots ?? availableFixedSlots.value)
+const asapOffered = computed(() => isOpen.value && chosenAdvanceDay.value === undefined)
+
 // Suppresses spurious expiry notifications that fire during the initial hydration pass.
 const hasMounted = ref(false)
 onMounted(() => {
@@ -429,20 +480,16 @@ onMounted(() => {
 })
 
 watch(
-  [availableFixedSlots, isOpen],
+  [allSlots, isOpen],
   () => {
+    // The config is still loading: a time chosen earlier (a cart kept over a reload) must not turn into "now".
+    if (availableSlotsToday === undefined) return
     const isSelectedFixedSlot = preferredReadyTime.value !== 'ASAP'
-    const hasSelectedSlot = availableFixedSlots.value.some(
-      (slot) => slot.value === preferredReadyTime.value,
-    )
+    const hasSelectedSlot = allSlots.value.some((slot) => slot.value === preferredReadyTime.value)
 
-    if (
-      !isOpen.value &&
-      availableFixedSlots.value.length > 0 &&
-      (!isSelectedFixedSlot || !hasSelectedSlot)
-    ) {
+    if (!isOpen.value && allSlots.value.length > 0 && (!isSelectedFixedSlot || !hasSelectedSlot)) {
       if (hasMounted.value && isSelectedFixedSlot) emit('slot-expired')
-      preferredReadyTime.value = availableFixedSlots.value[0]!.value
+      preferredReadyTime.value = allSlots.value[0]!.value
       return
     }
 
@@ -478,7 +525,7 @@ const asapLabel = computed(() =>
 
 // The chips of brand.pickupTimeChips: "Dès que possible · ~30 min" (while open), then every bookable slot.
 const timeChips = computed(() => [
-  ...(isOpen.value
+  ...(asapOffered.value
     ? [
         {
           value: 'ASAP',
@@ -489,7 +536,7 @@ const timeChips = computed(() => [
         },
       ]
     : []),
-  ...availableFixedSlots.value.map((slot) => ({ value: slot.value, label: slot.label })),
+  ...daySlots.value.map((slot) => ({ value: slot.value, label: slot.label })),
 ])
 const chipRefs = ref<HTMLButtonElement[]>([])
 // Arrow keys move the choice along the row (WAI-ARIA Radio Group pattern, as the collection radios above).

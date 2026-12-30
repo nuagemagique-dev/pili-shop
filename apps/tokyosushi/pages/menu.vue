@@ -72,6 +72,10 @@
         @retry="retryConfig()"
       />
 
+      <!-- While only a day in advance is left, the banner above already names it -->
+      <div v-if="advanceDays.length > 0 && !advanceOnly" class="mx-0 sm:mx-4 mt-4">
+        <AdvanceOrderNotice :days="advanceDays" />
+      </div>
       <!-- Search, filters and categories. From 640px up they form one sticky block. On a phone the block dissolves (`contents`)
            and only the category strip below sticks: stuck under the navbar, search + filters + strip took over half of a
            568px screen, so the search and the filters scroll away with the page. -->
@@ -462,6 +466,7 @@ import { useCartStore } from '#engine/stores/cart'
 import { useDebounce, useEventBus, useMediaQuery, useMounted } from '@vueuse/core'
 import { useBrandPhone } from '#engine/composables/useBrandPhone'
 import LoadError from '#engine/components/LoadError.vue'
+import AdvanceOrderNotice from '#engine/components/AdvanceOrderNotice.vue'
 import { useOrderingAvailability } from '#engine/composables/useOrderingAvailability'
 import { useTracking } from '#engine/composables/useTracking'
 import { buildMenuSchema } from '#engine/utils/menuSchema'
@@ -590,6 +595,8 @@ const [
     isPreorderOnly,
     isOrderingDisabled,
     preorderTime,
+    advanceDays,
+    advanceOnly,
     loadFailed: configLoadFailed,
     pending: configPending,
     retry: retryConfig,
