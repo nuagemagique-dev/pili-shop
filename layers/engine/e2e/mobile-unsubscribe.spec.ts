@@ -46,7 +46,7 @@ test('the link without a language keeps its token', async ({ page }) => {
 
 test('a cut or altered link says so and offers the account', async ({ page }) => {
   await page.goto('/fr/unsubscribe')
-  await expect(page.getByRole('alert')).toContainText("Ce lien n'est pas complet")
+  await expect(page.getByRole('main').getByRole('alert')).toContainText("Ce lien n'est pas complet")
   await expect(page.getByRole('link', { name: 'Aller à mon compte' })).toHaveAttribute(
     'href',
     '/fr/me',
@@ -55,7 +55,7 @@ test('a cut or altered link says so and offers the account', async ({ page }) =>
   await page.goto('/fr/unsubscribe?token=nobody')
   await waitForNuxtHydration(page)
   await page.getByRole('button', { name: 'Me désabonner' }).tap()
-  await expect(page.getByRole('alert')).toContainText("Ce lien n'est pas complet")
+  await expect(page.getByRole('main').getByRole('alert')).toContainText("Ce lien n'est pas complet")
 })
 
 test('a failure is reported and the button can be tapped again', async ({ page, backend }) => {
@@ -63,7 +63,9 @@ test('a failure is reported and the button can be tapped again', async ({ page, 
   await page.goto(LINK)
   await waitForNuxtHydration(page)
   await page.getByRole('button', { name: 'Me désabonner' }).tap()
-  await expect(page.getByRole('alert')).toContainText("Le désabonnement n'a pas fonctionné")
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    "Le désabonnement n'a pas fonctionné",
+  )
 
   await backend.mock.scenario({ unsubscribeFailure: false })
   await page.getByRole('button', { name: 'Me désabonner' }).tap()
