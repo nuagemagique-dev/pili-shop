@@ -479,6 +479,7 @@
     "liveTracking": "Live tracking: the status updates automatically",
     "estimatedDeliveredTime": "Estimated delivery time:",
     "estimatedReadyTime": "Estimated pickup time:",
+    "requestedTime": "Requested time:",
     "orderCanceled": "Your order has been cancelled. Please contact the restaurant on __PHONE__ for more information.",
     "orderFailed": "Your order could not be completed. Please contact the restaurant on __PHONE__ for more information.",
     "canceledTitle": "Order cancelled",

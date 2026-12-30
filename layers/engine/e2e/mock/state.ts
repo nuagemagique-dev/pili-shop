@@ -50,6 +50,7 @@ export interface MockOrder {
   couponCode: string | null
   cashPaymentAmount: string | null
   estimatedReadyTime: string | null
+  preferredReadyTime?: string | null
   addressExtra: string | null
   orderNote: string | null
   orderExtra: unknown

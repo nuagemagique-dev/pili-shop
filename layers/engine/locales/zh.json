@@ -479,6 +479,7 @@
     "liveTracking": "实时追踪：状态自动更新",
     "estimatedDeliveredTime": "预计送达时间：",
     "estimatedReadyTime": "预计取餐时间：",
+    "requestedTime": "期望时间：",
     "orderCanceled": "您的订单已被取消。如需了解详情，请致电餐厅：__PHONE__。",
     "orderFailed": "您的订单未能完成。如需了解详情，请致电餐厅：__PHONE__。",
     "canceledTitle": "订单已取消",

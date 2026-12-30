@@ -214,7 +214,8 @@
 
                 <!-- Estimated ready time badge -->
                 <div
-                  v-if="getTrackedOrder(order).estimatedReadyTime"
+                  v-if="readyTimeOf(order)"
+                  data-testid="order-ready-time"
                   class="mb-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 rounded-lg border border-amber-100/80"
                 >
                   <svg
@@ -228,9 +229,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
                   </svg>
                   <span class="text-xs font-medium text-amber-800 tabular-nums"
-                    >~{{
-                      formatReadyTime(getTrackedOrder(order).estimatedReadyTime!, order.createdAt)
-                    }}</span
+                    >{{
+                      getTrackedOrder(order).estimatedReadyTime
+                        ? '~'
+                        : `${$t('orderCompleted.requestedTime')} `
+                    }}{{ formatReadyTime(readyTimeOf(order)!, order.createdAt) }}</span
                   >
                 </div>
 
@@ -707,6 +710,12 @@ const dateLocale = useDateLocale()
 
 const formatDate = (iso: string) => formatDateTime(iso, dateLocale.value)
 
+/** The kitchen's time once it accepted the order, until then the one the customer asked for. */
+const readyTimeOf = (order: Order) => {
+  const tracked = getTrackedOrder(order)
+  return tracked.estimatedReadyTime ?? tracked.preferredReadyTime ?? null
+}
+
 /** With its day when the order was placed ahead for another one. */
 const formatReadyTime = (iso: string, createdAt: string) =>
   isSameBrusselsDay(new Date(iso), new Date(createdAt))
@@ -731,6 +740,7 @@ const MY_ORDERS = /* GraphQL */ `
       deliveryFee
       totalPrice
       estimatedReadyTime
+      preferredReadyTime
       addressExtra
       orderNote
       orderExtra

@@ -50,6 +50,7 @@ export const ORDER_COMPLETED_QUERY = /* GraphQL */ `
             couponCode
             cashPaymentAmount
             estimatedReadyTime
+            preferredReadyTime
             addressExtra
             orderNote
             orderExtra

@@ -479,6 +479,7 @@
     "liveTracking": "Suivi en direct : le statut se met à jour automatiquement",
     "estimatedDeliveredTime": "Heure de livraison estimée\u00a0:",
     "estimatedReadyTime": "Heure estimée de retrait\u00a0:",
+    "requestedTime": "Heure souhaitée\u00a0:",
     "orderCanceled": "Votre commande a été annulée. Veuillez contacter le restaurant au __PHONE__ pour plus d'informations.",
     "orderFailed": "Votre commande n'a pas pu aboutir. Veuillez contacter le restaurant au __PHONE__ pour plus d'informations.",
     "canceledTitle": "Commande annulée",

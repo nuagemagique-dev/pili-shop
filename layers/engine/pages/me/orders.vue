@@ -44,6 +44,7 @@ const MY_ORDERS = /* GraphQL */ `
       deliveryFee
       totalPrice
       estimatedReadyTime
+      preferredReadyTime
       addressExtra
       orderNote
       orderExtra
@@ -151,6 +152,16 @@ const accordionAfterLeave = (el: Element) => {
   htmlEl.style.opacity = ''
 }
 
+/** The kitchen's time once it accepted the order, until then the one the customer asked for. */
+const readyTimeOf = (order: Order) => order.estimatedReadyTime ?? order.preferredReadyTime ?? null
+
+const readyTimeLabel = (order: Order) => {
+  if (!order.estimatedReadyTime) return t('orderCompleted.requestedTime')
+  return order.type === 'DELIVERY'
+    ? t('orderCompleted.estimatedDeliveredTime')
+    : t('orderCompleted.estimatedReadyTime')
+}
+
 const getStatusColorClass = (status: string) => {
   const map: Record<string, string> = {
     DELIVERED: 'bg-green-50 text-green-800',
@@ -234,6 +245,14 @@ const getStatusColorClass = (status: string) => {
             </div>
             <p class="mt-0.5 text-xs text-neutral-600 tabular-nums">
               {{ formatDateTime(order.createdAt, dateLocale) }}
+            </p>
+            <p
+              v-if="!isOrderCompleted(order.status) && readyTimeOf(order)"
+              data-testid="order-ready-time"
+              class="mt-1 text-sm font-medium text-neutral-800 tabular-nums"
+            >
+              {{ readyTimeLabel(order) }}
+              {{ formatDateTime(readyTimeOf(order)!, dateLocale) }}
             </p>
           </div>
           <div class="flex items-center gap-2 ml-3 shrink-0">
