@@ -274,6 +274,8 @@ test.describe('no raw translation keys', () => {
         '/privacy',
         '/cart',
         '/account-deletion',
+        '/unsubscribe',
+        '/unsubscribe?token=x',
         '/auth/login',
         '/une-page-qui-nexiste-pas',
         ...(brand === 'ygfliege' ? ['/concept', '/about'] : []),

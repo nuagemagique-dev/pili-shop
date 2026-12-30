@@ -780,6 +780,16 @@
       }
     }
   },
+  "unsubscribe": {
+    "title": "Ne plus recevoir nos offres",
+    "body": "Cliquez sur le bouton pour ne plus recevoir nos offres par e-mail. Vous recevrez toujours les e-mails qui concernent vos commandes.",
+    "confirm": "Me désabonner",
+    "doneTitle": "Vous êtes désabonné(e)",
+    "doneBody": "Vous ne recevrez plus nos offres par e-mail. Vous pouvez les réactiver à tout moment dans votre compte.",
+    "invalid": "Ce lien n'est pas complet ou n'est plus valable. Vous pouvez aussi vous désabonner depuis votre compte.",
+    "account": "Aller à mon compte",
+    "failed": "Le désabonnement n'a pas fonctionné. Réessayez dans un instant."
+  },
   "accountDeletion": {
     "title": "Suppression du compte",
     "lastUpdated": "Dernière mise à jour : 08/06/2026",

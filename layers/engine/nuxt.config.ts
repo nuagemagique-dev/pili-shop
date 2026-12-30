@@ -218,6 +218,7 @@ export default defineNuxtConfig({
       '/me',
       '/me/**',
       '/order-completed/**',
+      '/unsubscribe',
     ],
   },
 

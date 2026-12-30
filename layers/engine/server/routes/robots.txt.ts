@@ -38,6 +38,8 @@ export default defineEventHandler((event) => {
     'Disallow: /*/me/',
     'Disallow: /order-completed/',
     'Disallow: /*/order-completed/',
+    'Disallow: /unsubscribe',
+    'Disallow: /*/unsubscribe',
     // The shop switched off (NUXT_PUBLIC_SHOP_ENABLED=false): the menu redirects home, keep it out as well. A brand
     // That keeps a static menu there while the shop is off (staticMenuWhenShopClosed) leaves it crawlable.
     ...(isMenuOpen(isShopEnabledValue(config.shopEnabled), brand.staticMenuWhenShopClosed)
