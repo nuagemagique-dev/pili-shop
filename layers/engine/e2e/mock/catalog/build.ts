@@ -10,6 +10,7 @@ export interface MockChoice {
   priceModifier: string
   sortOrder: number
   name: string
+  isAvailable: boolean
 }
 
 export interface MockChoiceGroup {
@@ -99,6 +100,7 @@ function buildProduct(category: MockCategoryRef, spec: ProductSpec): MockProduct
       priceModifier,
       sortOrder: choiceIndex,
       name,
+      isAvailable: true,
     })),
   }))
   return {

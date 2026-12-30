@@ -430,3 +430,39 @@ describe('the line quantity changes', () => {
     expect(api.quantityOf(x)).toBe(1)
   })
 })
+
+describe('sold-out options', () => {
+  const withSoldOut = () => {
+    const product = fixed()
+    product.choices.find((c) => c.id === 'broth-a')!.isAvailable = false
+    return product
+  }
+  const byId = (product: Product, id: string) => product.choices.find((c) => c.id === id)!
+
+  it('cannot be picked, by a card or by a stepper', () => {
+    const product = withSoldOut()
+    const { api } = use(product)
+    api.selectExclusive(byId(product, 'broth-a'))
+    api.incrementChoice(byId(product, 'broth-a'))
+    expect(api.canIncrement(byId(product, 'broth-a'))).toBe(false)
+    expect(api.selectionList.value).toEqual([])
+    api.selectExclusive(byId(product, 'broth-b'))
+    expect(api.selectionList.value.map((s) => s.choiceId)).toEqual(['broth-b'])
+  })
+
+  it('are left out when a cart line is edited: the customer picks another one', () => {
+    const { api } = use(withSoldOut())
+    api.prefill([
+      { groupId: 'broth', choiceId: 'broth-a', quantity: 1 },
+      { groupId: 'spice', choiceId: 'hot', quantity: 1 },
+    ])
+    expect(api.selectionList.value.map((s) => s.choiceId)).toEqual(['hot'])
+    expect(api.blockingGroup.value?.id).toBe('broth')
+  })
+
+  it('a product that could not be loaded has nothing to start from', () => {
+    const { api } = use(null)
+    api.prefill([])
+    expect(api.selectionList.value).toEqual([])
+  })
+})

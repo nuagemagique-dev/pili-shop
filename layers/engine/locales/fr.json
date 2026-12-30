@@ -478,6 +478,9 @@
     "estimatedDeliveredTime": "Heure de livraison estimée\u00a0:",
     "estimatedReadyTime": "Heure estimée de retrait\u00a0:",
     "orderCanceled": "Votre commande a été annulée. Veuillez contacter le restaurant au __PHONE__ pour plus d'informations.",
+    "orderFailed": "Votre commande n'a pas pu aboutir. Veuillez contacter le restaurant au __PHONE__ pour plus d'informations.",
+    "canceledTitle": "Commande annulée",
+    "failedTitle": "Commande non aboutie",
     "notConfirmedYet": "Votre commande n'a pas encore été confirmée. Vous pouvez appeler le restaurant pour vérifier :",
     "cancellationReasonLabel": "Motif :",
     "cancellationReasons": {
@@ -508,6 +511,7 @@
       "discount": "Réduction",
       "rounding": "Arrondi",
       "paidOnline": "Payé en ligne",
+      "refunded": "Remboursé : {amount}",
       "cashDelivery": "Espèces à la livraison",
       "cashPickup": "Espèces au retrait",
       "cashWith": "Vous paierez avec {amount}",
@@ -728,6 +732,7 @@
     "title": "Questions fréquentes",
     "subtitle": "Les réponses à vos questions sur __BRAND__",
     "stillHaveQuestions": "Vous avez encore des questions ?",
+    "notDelivered": "Nous ne livrons pas à {areas}.",
     "contactUs": "Contactez-nous",
     "schemaTitle": "FAQ - __BRAND__",
     "schemaDescription": "Questions fréquentes sur __BRAND__ - livraison, horaires, options halal et plus",
@@ -735,7 +740,7 @@
     "questions": {
       "delivery": {
         "question": "Livrez-vous ? Quelle est la zone de livraison ?",
-        "answer": "Oui, nous livrons depuis notre restaurant situé Rue de la Cathédrale 59, Liège. Les frais de livraison varient selon la distance :<br><br>• Moins de 3 km : <strong>Gratuit</strong> (minimum 25 €)<br>• 3-4 km : 1 €<br>• 4-5 km : 2 €<br>• 5-6 km : 3 €<br>• 6-7 km : 4 €<br>• 7-8 km : 5 €<br>• 8-9 km : 6 €<br><br>Nous ne livrons pas à Beyne-Heusay (4610).<br><br>Au-delà de 9 km, nous livrons à partir de 130 € de commande, uniquement par téléphone au <strong>__PHONE__</strong> : ces commandes ne peuvent pas être passées en ligne. Vous pouvez vérifier votre adresse lors du passage de commande."
+        "answer": "Oui, nous livrons depuis notre restaurant situé Rue de la Cathédrale 59, Liège, à partir de {minimum} de commande. Les frais de livraison varient selon la distance :<br><br>{deliveryFees}<br><br>{excludedAreas}Au-delà de {distance} km, nous livrons à partir de 130 € de commande, uniquement par téléphone au <strong>__PHONE__</strong> : ces commandes ne peuvent pas être passées en ligne. Vous pouvez vérifier votre adresse lors du passage de commande."
       },
       "hours": {
         "question": "Quels sont vos horaires d'ouverture ?",
@@ -759,7 +764,7 @@
       },
       "invoice": {
         "question": "Comment demander une facture ?",
-        "answer": "Toute demande de facture doit être effectuée le jour même de votre commande. Contactez-nous au <strong>__PHONE__</strong> pour en faire la demande."
+        "answer": "Vous pouvez la télécharger vous-même dès que votre commande a été livrée ou retirée : dans votre compte, ouvrez « Toutes mes commandes », choisissez la commande, puis « Télécharger la facture ». Vous avez commandé par téléphone, ou vous avez une question ? Appelez-nous au <strong>__PHONE__</strong>."
       },
       "freshness": {
         "question": "Vos poissons sont-ils frais ?",

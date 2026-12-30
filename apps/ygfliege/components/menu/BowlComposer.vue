@@ -137,7 +137,8 @@
                   :data-testid="`bowl-composer-choice-${broth.variants[0]!.id}`"
                   :data-composer-step="i"
                   :aria-pressed="pickedBrothSlug === broth.slug"
-                  class="broth-card text-left flex flex-col gap-1.5 p-2.5 pb-3 rounded-ygf-card border-2 shadow-ygf-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  :disabled="brothSoldOut(broth)"
+                  class="disabled:opacity-50 disabled:cursor-not-allowed broth-card text-left flex flex-col gap-1.5 p-2.5 pb-3 rounded-ygf-card border-2 shadow-ygf-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   :class="
                     pickedBrothSlug === broth.slug
                       ? 'border-ygf bg-ygf-selected'
@@ -165,7 +166,12 @@
                     {{ $t('composer.allergens', { list: brothAllergens(broth.slug) }) }}
                   </span>
                   <span
-                    v-if="toCents(broth.variants[0]!.priceModifier) !== 0"
+                    v-if="brothSoldOut(broth)"
+                    class="text-xs font-semibold text-ygf-gray-600"
+                    >{{ $t('menu.unavailable') }}</span
+                  >
+                  <span
+                    v-else-if="toCents(broth.variants[0]!.priceModifier) !== 0"
                     class="text-xs text-ygf-orange-text"
                   >
                     {{ modifierLabel(broth.variants[0]!) }}
@@ -361,6 +367,7 @@
                           ? 'border-ygf bg-ygf-selected'
                           : 'border-ygf-orange/15 bg-white',
                         {
+                          'opacity-50': isSoldOut(choice),
                           'is-popped': popped === choice.id,
                           'min-h-[7.5rem] lg:min-h-[8.25rem]': iconOf(choice),
                         },
@@ -452,7 +459,8 @@
                   :data-testid="`bowl-composer-choice-${choice.id}`"
                   :data-composer-step="i"
                   :aria-pressed="quantityOf(choice) > 0"
-                  class="flex items-center justify-between gap-3 min-h-16 px-4.5 py-3 rounded-ygf-card border-2 text-left transition-colors duration-200 lg:flex-col lg:items-start lg:justify-start lg:p-4.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  :disabled="isSoldOut(choice)"
+                  class="disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-between gap-3 min-h-16 px-4.5 py-3 rounded-ygf-card border-2 text-left transition-colors duration-200 lg:flex-col lg:items-start lg:justify-start lg:p-4.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   :class="
                     quantityOf(choice) > 0
                       ? 'border-ygf bg-ygf-selected'
@@ -467,10 +475,10 @@
                       >{{ step.kind === 'variant' ? variantLabel(choice.name) : choice.name }}</span
                     >
                     <span
-                      v-if="toCents(choice.priceModifier) !== 0"
+                      v-if="isSoldOut(choice) || toCents(choice.priceModifier) !== 0"
                       class="block text-xs text-ygf-gray-600"
                     >
-                      {{ modifierLabel(choice) }}
+                      {{ priceLabel(choice) }}
                     </span>
                   </span>
                   <span
@@ -672,7 +680,7 @@ import {
   recipeByKey,
   recipePlan,
 } from '~/data/recipes'
-import { useProductChoices } from '#engine/composables/useProductChoices'
+import { isSoldOut, useProductChoices } from '#engine/composables/useProductChoices'
 import { useTracking } from '#engine/composables/useTracking'
 
 /**
@@ -737,6 +745,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
         priceModifier
         sortOrder
         name
+        isAvailable
       }
       choiceGroups {
         id
@@ -752,6 +761,7 @@ const PRODUCT_QUERY = /* GraphQL */ `
           priceModifier
           sortOrder
           name
+          isAvailable
         }
       }
     }
@@ -783,14 +793,11 @@ const {
   incrementChoice,
   decrementChoice,
   selectExclusive,
+  prefill,
 } = useProductChoices(p, quantity)
 
 // Editing a cart line: start from its selections.
-if (editItem?.selectedChoices?.length) {
-  selectedChoiceQuantities.value = Object.fromEntries(
-    editItem.selectedChoices.map((selection) => [selection.choiceId, selection.quantity]),
-  )
-}
+if (editItem?.selectedChoices?.length) prefill(editItem.selectedChoices)
 
 // Switching between composers ("Sans bouillon" card): the ingredients picked so far travel by name to the other one.
 const carriedIngredients = useState<Record<string, number> | null>(
@@ -804,7 +811,7 @@ if (!editItem && carriedIngredients.value) {
   for (const group of choiceGroups.value.filter(isMultiSelectGroup))
     for (const choice of group.choices) {
       const count = carried[choice.name]
-      if (count) next[choice.id] = count
+      if (count && !isSoldOut(choice)) next[choice.id] = count
     }
   selectedChoiceQuantities.value = next
 }
@@ -896,8 +903,10 @@ const brothAllergens = (slug: string): string => {
 /** A card keeps the heat already chosen for its broth; otherwise it picks the broth's first variant. */
 const pickBroth = (broth: BrothOption) => {
   if (broth.variants.some((choice) => quantityOf(choice) > 0)) return
-  selectExclusive(broth.variants[0]!)
+  const variant = broth.variants.find((choice) => !isSoldOut(choice))
+  if (variant) selectExclusive(variant)
 }
+const brothSoldOut = (broth: BrothOption): boolean => broth.variants.every(isSoldOut)
 
 const optionsOf = (step: ComposerStep): ProductChoice[] => {
   if (step.kind === 'variant') return pickedBroth.value?.variants ?? []
@@ -977,7 +986,11 @@ const addIngredient = (choice: ProductChoice) => {
 const modifierLabel = (choice: ProductChoice) =>
   `${toCents(choice.priceModifier) > 0 ? '+' : ''}${formatPrice(choice.priceModifier)}`
 const priceLabel = (choice: ProductChoice) =>
-  toCents(choice.priceModifier) === 0 ? t('composer.included') : modifierLabel(choice)
+  isSoldOut(choice)
+    ? t('menu.unavailable')
+    : toCents(choice.priceModifier) === 0
+      ? t('composer.included')
+      : modifierLabel(choice)
 
 /** The illustration of an ingredient, from its name (none for a name the icon set does not know, nor for a drink). */
 const iconOf = (choice: ProductChoice) => {
@@ -1009,9 +1022,9 @@ const recipeNotice = ref('')
 const applyRecipe = (recipe: Recipe) => {
   const broth = brothChoices.value.find((item) => item.slug === recipe.broth)
   if (broth) {
-    const variant =
-      broth.variants.find((choice) => heatLevel(choice.name) === recipe.heat) ?? broth.variants[0]!
-    selectExclusive(variant)
+    const variants = broth.variants.filter((choice) => !isSoldOut(choice))
+    const variant = variants.find((choice) => heatLevel(choice.name) === recipe.heat) ?? variants[0]
+    if (variant) selectExclusive(variant)
   }
 
   const groups = ingredientGroups.value
@@ -1022,7 +1035,7 @@ const applyRecipe = (recipe: Recipe) => {
   // The menu's ingredients by icon key (the first choice of a key wins, or the one the recipe prefers); the plan swaps
   // what is not sold for its closest.
   const byKey = new Map<string, ProductChoice>()
-  for (const choice of groups.flatMap((group) => group.choices)) {
+  for (const choice of groups.flatMap((group) => group.choices).filter((c) => !isSoldOut(c))) {
     const key = foodIconKey(choice.name)
     if (key === undefined) continue
     const current = byKey.get(key)

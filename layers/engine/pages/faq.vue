@@ -52,6 +52,8 @@
 
 <script setup lang="ts">
 import { type HoursLine, useOpeningHours } from '#engine/composables/useOpeningHours'
+import { deliveryFeeRows, postcodeLabel } from '#engine/utils/orderingPolicy'
+import { formatCents } from '#engine/lib/price'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
 import { useLocalizedUrl } from '#engine/composables/useLocalizedUrl'
 definePageMeta({
@@ -60,7 +62,7 @@ definePageMeta({
 
 const { t } = useI18n()
 const localizedUrl = useLocalizedUrl()
-const { policyParams } = useOrderingPolicy()
+const { policy, policyParams } = useOrderingPolicy()
 const { week, exceptions } = useOpeningHours()
 
 const bullets = (lines: HoursLine[]) =>
@@ -74,6 +76,23 @@ const hours = computed(() =>
     : bullets(week.value),
 )
 
+// The delivery answer quotes the rules the orders are checked with, never typed figures.
+const deliveryFees = computed(() =>
+  deliveryFeeRows(policy.value)
+    .map((row) =>
+      t(row.fromKm === null ? 'checkout.deliveryFeeTierFirst' : 'checkout.deliveryFeeTier', {
+        from: row.fromKm,
+        to: row.toKm,
+        fee: row.feeCents === 0 ? t('checkout.free') : formatCents(row.feeCents),
+      }),
+    )
+    .join('<br>'),
+)
+const excludedAreas = computed(() => {
+  const areas = policy.value.excludedPostcodes.map(postcodeLabel).join(', ')
+  return areas ? `${t('faq.notDelivered', { areas })}<br><br>` : ''
+})
+
 // FAQ data. Each brand lists its own `faq.questions.*` keys in brand.faqQuestions.
 const DEFAULT_QUESTIONS = ['delivery', 'hours', 'payment', 'allergens']
 const questionKeys = useAppConfig().brand.faqQuestions ?? DEFAULT_QUESTIONS
@@ -83,6 +102,9 @@ const faqs = computed(() =>
     answer: t(`faq.questions.${key}.answer`, {
       ...policyParams.value,
       hours: hours.value,
+      deliveryFees: deliveryFees.value,
+      excludedAreas: excludedAreas.value,
+      minimum: formatCents(policy.value.deliveryMinimumCents),
     }),
   })),
 )

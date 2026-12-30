@@ -2,8 +2,7 @@
 // Run: `vp test run layers/engine/utils/orderCompleted.test.mjs`.
 
 import {
-  TRANSITIONAL_CHECKOUT_WINDOW_MS,
-  isTransitionalCheckout,
+  orderEnding,
   orderCompletedPhase,
   paymentOutcomeOf,
   shouldCommitCart,
@@ -123,7 +122,6 @@ describe('when the cart is cleared', () => {
     isClient: true,
     orderId: 'o1',
     pendingOrderId: 'o1',
-    createdAt: null,
   }
 
   test('a confirmed order clears the cart that was checked out for it', () => {
@@ -142,15 +140,6 @@ describe('when the cart is cleared', () => {
 
   test('a cart checked out for another order is never touched', () => {
     assert.equal(shouldCommitCart({ ...base, pendingOrderId: 'o2' }), false)
-    // Not even for a freshly created order: a non-null id is authoritative.
-    assert.equal(
-      shouldCommitCart({
-        ...base,
-        pendingOrderId: 'o2',
-        createdAt: new Date().toISOString(),
-      }),
-      false,
-    )
   })
 
   test('a late hydration: the pending id arriving later is what releases the clearing', () => {
@@ -158,31 +147,18 @@ describe('when the cart is cleared', () => {
     assert.equal(shouldCommitCart({ ...base, pendingOrderId: 'o1' }), true)
   })
 
-  test('an old confirmation revisited later does not wipe a cart without a pending id', () => {
-    const now = Date.parse('2026-10-03T12:00:00Z')
-    const old = new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString()
-    assert.equal(shouldCommitCart({ ...base, pendingOrderId: null, createdAt: old, now }), false)
+  test('a cart without a pending id is a new basket: it is kept, however recent the order', () => {
+    assert.equal(shouldCommitCart({ ...base, pendingOrderId: null }), false)
+    assert.equal(shouldCommitCart({ ...base, pendingOrderId: undefined }), false)
   })
+})
 
-  test('transitional window: a cart with no pending id, order placed minutes ago, is cleared', () => {
-    const now = Date.parse('2026-10-03T12:00:00Z')
-    const recent = new Date(now - 5 * 60 * 1000).toISOString()
-    assert.equal(shouldCommitCart({ ...base, pendingOrderId: null, createdAt: recent, now }), true)
-    assert.equal(
-      shouldCommitCart({ ...base, pendingOrderId: undefined, createdAt: recent, now }),
-      true,
-    )
-  })
-
-  test('the transitional window edges: just inside, exactly at the limit, future and unparseable dates', () => {
-    const now = Date.parse('2026-10-03T12:00:00Z')
-    const at = (ms) => new Date(now - ms).toISOString()
-    assert.equal(isTransitionalCheckout(null, at(TRANSITIONAL_CHECKOUT_WINDOW_MS - 1), now), true)
-    assert.equal(isTransitionalCheckout(null, at(TRANSITIONAL_CHECKOUT_WINDOW_MS), now), false)
-    assert.equal(isTransitionalCheckout(null, at(-60_000), now), false)
-    assert.equal(isTransitionalCheckout(null, 'not a date', now), false)
-    assert.equal(isTransitionalCheckout(null, null, now), false)
-    assert.equal(isTransitionalCheckout('o9', at(1000), now), false)
+describe('orderEnding', () => {
+  test('a cancelled and a failed order are told apart; any other order has no ending', () => {
+    assert.equal(orderEnding('CANCELLED'), 'canceled')
+    assert.equal(orderEnding('FAILED'), 'failed')
+    for (const status of ['', 'PENDING', 'PREPARING', 'DELIVERED', 'PICKED_UP'])
+      assert.equal(orderEnding(status), null, status)
   })
 })
 
@@ -199,7 +175,6 @@ describe('end to end: the return from Mollie', () => {
         isClient: true,
         orderId: 'o1',
         pendingOrderId,
-        createdAt: order?.createdAt,
       })
       if (commit) {
         committed = true

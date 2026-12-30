@@ -51,6 +51,7 @@ const SUB_ORDER_UPDATES = /* GraphQL */ `
       cancellationReason
       payment {
         status
+        amountRefunded
       }
     }
   }

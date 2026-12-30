@@ -15,7 +15,7 @@ import { sortSelections } from './cartLines.ts'
  *
  * A line is skipped, never half-restored, when:
  *   - its product is no longer available / visible                       -> 'unavailable'
- *   - a selected choice no longer exists on the product (or moved group) -> 'choices'
+ *   - a selected choice is sold out, no longer exists on the product, or moved group -> 'choices'
  *   - the product's CURRENT group rules (min/max × quantity) are not met -> 'choices'
  * so the customer is told which lines to compose again from the menu. Anything the client cannot see
  * (price changes, rules it has no data for) is caught by the server quote before payment (PR 2.2).
@@ -74,7 +74,8 @@ export function planReorder(items: ReorderItem[]): ReorderPlan {
       continue
     }
 
-    const currentChoice = (id: string) => (product.choices ?? []).find((choice) => choice.id === id)
+    const currentChoice = (id: string) =>
+      (product.choices ?? []).find((choice) => choice.id === id && choice.isAvailable !== false)
     const ordered = item.selections ?? []
     let selections: ProductChoiceSelection[]
     let legacyChoice: ProductChoice | null = null

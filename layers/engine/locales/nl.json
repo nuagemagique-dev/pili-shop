@@ -478,6 +478,9 @@
     "estimatedDeliveredTime": "Geschatte leveringstijd:",
     "estimatedReadyTime": "Geschatte afhaaltijd:",
     "orderCanceled": "Uw bestelling is geannuleerd. Neem contact op met het restaurant via __PHONE__ voor meer informatie.",
+    "orderFailed": "Uw bestelling kon niet worden afgerond. Neem contact op met het restaurant via __PHONE__ voor meer informatie.",
+    "canceledTitle": "Bestelling geannuleerd",
+    "failedTitle": "Bestelling niet afgerond",
     "notConfirmedYet": "Uw bestelling is nog niet bevestigd. U kunt het restaurant bellen om te controleren:",
     "cancellationReasonLabel": "Reden:",
     "cancellationReasons": {
@@ -508,6 +511,7 @@
       "discount": "Korting",
       "rounding": "Afronding",
       "paidOnline": "Online betaald",
+      "refunded": "Terugbetaald: {amount}",
       "cashDelivery": "Contant bij levering",
       "cashPickup": "Contant bij afhaling",
       "cashWith": "U betaalt met {amount}",
@@ -728,6 +732,7 @@
     "title": "Veelgestelde vragen",
     "subtitle": "Antwoorden op uw vragen over __BRAND__",
     "stillHaveQuestions": "Heeft u nog vragen?",
+    "notDelivered": "We leveren niet in {areas}.",
     "contactUs": "Contacteer ons",
     "schemaTitle": "FAQ - __BRAND__",
     "schemaDescription": "Veelgestelde vragen over __BRAND__ - levering, openingsuren, halal-opties en meer",
@@ -735,7 +740,7 @@
     "questions": {
       "delivery": {
         "question": "Leveren jullie? Wat is het leveringsgebied?",
-        "answer": "Ja, we leveren vanuit ons restaurant in de Rue de la Cathédrale 59 in Luik. De leveringskosten hangen af van de afstand:<br><br>• Minder dan 3 km: <strong>gratis</strong> (minimumbestelling € 25)<br>• 3–4 km: € 1<br>• 4–5 km: € 2<br>• 5–6 km: € 3<br>• 6–7 km: € 4<br>• 7–8 km: € 5<br>• 8–9 km: € 6<br><br>We leveren niet in Beyne-Heusay (4610).<br><br>Boven 9 km leveren we bestellingen vanaf € 130, enkel telefonisch op <strong>__PHONE__</strong>: deze bestellingen kunnen niet online geplaatst worden. U kunt uw adres controleren wanneer u bestelt."
+        "answer": "Ja, we leveren vanuit ons restaurant in de Rue de la Cathédrale 59 in Luik, vanaf een bestelling van {minimum}. De leveringskosten hangen af van de afstand:<br><br>{deliveryFees}<br><br>{excludedAreas}Boven {distance} km leveren we bestellingen vanaf € 130, enkel telefonisch op <strong>__PHONE__</strong>: deze bestellingen kunnen niet online geplaatst worden. U kunt uw adres controleren wanneer u bestelt."
       },
       "hours": {
         "question": "Wat zijn jullie openingsuren?",
@@ -759,7 +764,7 @@
       },
       "invoice": {
         "question": "Hoe vraag ik een factuur aan?",
-        "answer": "Elke aanvraag voor een factuur moet op dezelfde dag als uw bestelling worden gedaan. Neem contact met ons op via <strong>__PHONE__</strong> om een factuur aan te vragen."
+        "answer": "U kunt ze zelf downloaden zodra uw bestelling geleverd of afgehaald is: open in uw account “Al mijn bestellingen”, kies de bestelling en daarna “Factuur downloaden”. Hebt u telefonisch besteld of hebt u een vraag? Bel ons op <strong>__PHONE__</strong>."
       },
       "freshness": {
         "question": "Is de vis vers?",
