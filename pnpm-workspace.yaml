@@ -49,6 +49,3 @@ publicHoistPattern:
   - pinia
   - vue-i18n
   - '@intlify/utils'
-
-minimumReleaseAgeExclude:
-  - tar@8.1.9
