@@ -177,6 +177,47 @@ test.describe('Closed, with time slots still bookable today (pre-order)', () => 
   })
 })
 
+test.describe('A later day open to orders in advance', () => {
+  test('the menu says so, and the order carries a time of the day chosen at checkout', async ({
+    authenticatedPage: page,
+    backend,
+  }) => {
+    await backend.mock.restaurant('advance')
+    await fillCart(page, [GYOZA])
+    await gotoMenu(page)
+    await expect(page.getByTestId('advance-order-notice')).toContainText('déjà commander pour')
+
+    await gotoCheckout(page)
+    await chooseCollection(page, 'pickup')
+    const picker = timePicker(page)
+    const day = page.getByTestId('checkout-order-day')
+    // Today first, as soon as possible, as ever.
+    await expect(day).toHaveValue('today')
+    expect(await picker.countWithText('Dès que possible')).toBe(1)
+
+    await day.selectOption({ index: 1 })
+    expect(await picker.countWithText('Dès que possible')).toBe(0)
+    const values = await picker.values()
+    expect(values).toHaveLength(4)
+    await expect.poll(picker.selected).toBe(values[0])
+    const chosen = values[2] ?? ''
+    await picker.choose(chosen)
+
+    // The choice survives a reload: it must not silently become an order for now.
+    await page.reload()
+    await expect(day).not.toHaveValue('today')
+    await expect.poll(picker.selected).toBe(chosen)
+
+    await choosePayment(page, 'cash')
+    await page.getByTestId('cash-acknowledge').check()
+    await waitForQuote(page)
+    await payButton(page).click()
+    await page.waitForURL('**/fr/order-completed/**')
+    const [order] = await backend.mock.createdOrders()
+    expect(order?.input).toMatchObject({ preferredReadyTime: chosen })
+  })
+})
+
 test.describe('The restaurant changes state while the customer is on the checkout', () => {
   const subscribed = (backend: {
     mock: { waitFor: (p: (s: { subscriptions: string[] }) => boolean) => Promise<unknown> }

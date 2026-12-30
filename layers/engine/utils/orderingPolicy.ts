@@ -248,7 +248,7 @@ export const pickupDiscountPercent = (policy: OrderingPolicy): number =>
 export const deliveryMaxKm = (policy: OrderingPolicy): number => policy.deliveryMaxMeters / 1000
 
 /**
- * An old backend has no `policy` on RestaurantConfig: the server answers GRAPHQL_VALIDATION_FAILED
+ * An old backend has no `policy` (or no `advanceOrderDays`) on RestaurantConfig: the server answers GRAPHQL_VALIDATION_FAILED
  * mentioning the field. The caller remembers it and re-asks without the field for good (same pattern as
  * `isQuoteUnsupportedError` for the quote and the legacy validateCoupon query).
  */
@@ -257,6 +257,6 @@ export function isPolicyUnsupportedError(err: unknown): boolean {
   return (
     gqlError !== null &&
     gqlError.hasCode('GRAPHQL_VALIDATION_FAILED') &&
-    /\bpolicy\b|OrderingPolicy/u.test(gqlError.message)
+    /\bpolicy\b|OrderingPolicy|advanceOrderDays/u.test(gqlError.message)
   )
 }

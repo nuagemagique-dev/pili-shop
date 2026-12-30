@@ -397,6 +397,8 @@
     "addAddress": "Adres toevoegen",
     "addressComment": "Aanvullende adresgegevens",
     "addressCommentPlaceholder": "bv. 2de verdieping, twee keer bellen",
+    "orderDay": "Dag",
+    "today": "Vandaag",
     "preferredTime": "Gewenst tijdstip",
     "asapDelivery": "Zo snel mogelijk (40–60 min)",
     "asapDeliveryShort": "Zo snel mogelijk (40–60 min)",
@@ -552,7 +554,7 @@
       "slotExpiredAutoReset": "Uw tijdslot is verlopen. Het tijdstip werd opnieuw ingesteld.",
       "slotTooSoon": "Het gekozen tijdslot is te vroeg. Kies een later tijdstip.",
       "slotOutsideHours": "Het gekozen tijdslot valt buiten de openingsuren.",
-      "slotNotToday": "Het tijdslot moet voor vandaag zijn.",
+      "slotNotToday": "Het tijdslot moet voor vandaag zijn of voor een dag waarvoor u vooraf kunt bestellen.",
       "slotNotAligned": "Het tijdslot moet op een interval van 15 minuten vallen.",
       "orderingClosedToday": "Vandaag zijn er geen bestellingen meer mogelijk.",
       "tooManyRequests": "Te veel pogingen. Wacht enkele minuten en probeer het opnieuw.",
@@ -800,6 +802,7 @@
   },
   "ordering": {
     "closedPreorder": "We zijn momenteel gesloten. Bestel nu voor {time}.",
+    "advanceOpen": "U kunt al bestellen voor {days}.",
     "loadFailed": "We konden niet controleren of bestellen mogelijk is."
   },
   "orderStatus": {

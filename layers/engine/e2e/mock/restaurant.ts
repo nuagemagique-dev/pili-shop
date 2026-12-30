@@ -70,9 +70,19 @@ function slotsFrom(now: Date, count: number) {
   })
 }
 
+/** The day after tomorrow, open to orders in advance: 18:00 to 18:45 UTC, every 15 minutes. */
+function advanceDay(now: Date) {
+  const date = new Date(now.getTime() + 48 * 3_600_000).toISOString().slice(0, 10)
+  const slots = [0, 15, 30, 45].map((minute) => {
+    const at = new Date(`${date}T18:${String(minute).padStart(2, '0')}:00Z`)
+    return { label: brusselsHm(at), value: at.toISOString(), isLunchOnlyAllowed: false }
+  })
+  return { date, slots }
+}
+
 /** The `restaurantConfig` answer for a mode. */
 export function restaurantConfigFor(mode: RestaurantMode, brand: MockBrand, now = new Date()) {
-  const open = mode === 'open'
+  const open = mode === 'open' || mode === 'advance'
   const scheduled = mode === 'scheduled-only'
   const tomorrow = new Date(now.getTime() + 24 * 3_600_000)
   return {
@@ -83,6 +93,7 @@ export function restaurantConfigFor(mode: RestaurantMode, brand: MockBrand, now 
     isCurrentlyOpen: open,
     isOrderingCurrentlyOpen: open,
     availableSlotsToday: open || scheduled ? slotsFrom(now, 8) : [],
+    advanceOrderDays: mode === 'advance' ? [advanceDay(now)] : [],
     nextOpeningAt: open ? null : tomorrow.toISOString(),
     upcomingExceptions: [],
     policy: policyFor(brand),

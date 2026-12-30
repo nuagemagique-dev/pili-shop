@@ -61,7 +61,7 @@ export class MockControl {
     return this.scenario({ operationFailures: { [operation]: failure } })
   }
 
-  /** Open | scheduled-only (closed now, today's slots bookable) | closed | disabled. Pushed to open pages. */
+  /** Open | scheduled-only (closed now, today's slots bookable) | advance (open, a later day too) | closed | disabled. Pushed to open pages. */
   restaurant(mode: RestaurantMode): Promise<void> {
     return this.scenario({ restaurant: mode })
   }

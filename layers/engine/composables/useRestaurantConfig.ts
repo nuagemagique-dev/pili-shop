@@ -5,6 +5,7 @@ import {
 } from '#engine/utils/orderingPolicy'
 import { type Ref, effectScope, onMounted, shallowRef, watch } from 'vue'
 import { useNuxtApp, useRequestEvent, useResponseHeader, useState } from '#imports'
+import type { AdvanceOrderDay } from '#engine/utils/orderingAvailability'
 import { STATIC_PAGE_FILL_HEADER, STATIC_PAGE_SKIP_HEADER } from '#engine/utils/staticPageCache'
 import { requestQuoteRefresh } from './useOrderQuote'
 import { useGqlQuery } from './useGqlQuery'
@@ -25,7 +26,7 @@ const configFields = (withPolicy: boolean) => `
     isOrderingCurrentlyOpen
     availableSlotsToday { label value isLunchOnlyAllowed }
     nextOpeningAt
-    ${withPolicy ? ORDERING_POLICY_SELECTION : ''}
+    ${withPolicy ? `advanceOrderDays { date slots { label value isLunchOnlyAllowed } } ${ORDERING_POLICY_SELECTION}` : ''}
 `
 
 const RESTAURANT_CONFIG_QUERY = /* GraphQL */ `query RestaurantConfig { restaurantConfig { ${configFields(true)} } }`
@@ -53,6 +54,8 @@ export interface RestaurantConfig {
   isCurrentlyOpen: boolean
   isOrderingCurrentlyOpen: boolean
   availableSlotsToday: RestaurantTimeSlot[]
+  /** The days after today that can be ordered for now. Absent from an old backend. */
+  advanceOrderDays?: AdvanceOrderDay<RestaurantTimeSlot>[]
   nextOpeningAt: string | null
   /** Absent from an old backend (see useOrderingPolicy for the default). */
   policy?: ApiOrderingPolicy

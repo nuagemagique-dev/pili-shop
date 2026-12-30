@@ -37,7 +37,7 @@
       </p>
     </div>
 
-    <!-- Closed right now, but a slot today can still be booked -->
+    <!-- Closed right now, but a slot can still be booked, today or on a day open to orders in advance -->
     <div
       v-else-if="isPreorderOnly && preorderTime"
       role="status"
@@ -283,6 +283,7 @@
               :ordering-enabled="restaurantConfig?.restaurantConfig?.orderingEnabled"
               :is-currently-open="restaurantConfig?.restaurantConfig?.isOrderingCurrentlyOpen"
               :available-slots-today="restaurantConfig?.restaurantConfig?.availableSlotsToday"
+              :advance-order-days="restaurantConfig?.restaurantConfig?.advanceOrderDays"
               :preparation-minutes="restaurantConfig?.restaurantConfig?.preparationMinutes"
             />
             <CheckoutPaymentExtras
@@ -556,7 +557,7 @@ useBottomBarOffset(payBarRef, { reserveSpace: true })
 const stickyBarRef = ref<HTMLElement | null>(null)
 useStickyTopOffset(stickyBarRef)
 
-// The one ordering gate (engine, utils/orderingAvailability.ts): open, or closed with a slot still bookable today (a pre-order). The closed banner only shows for a loaded config; a failed load shows its own error with Retry.
+// The one ordering gate (engine, utils/orderingAvailability.ts): open, or closed with a slot still bookable (a pre-order). The closed banner only shows for a loaded config; a failed load shows its own error with Retry.
 const {
   config: restaurantConfig,
   pending: restaurantConfigPending,
@@ -874,9 +875,12 @@ const handleCheckout = async () => {
     const cartHasLunchOnly = cartStore.products.some((item) => item.product.isLunchOnly)
     const slotValue = cartStore.preferredReadyTime
     const slot = slotValue
-      ? restaurantConfig.value?.restaurantConfig?.availableSlotsToday?.find(
-          (s) => s.value === slotValue,
-        )
+      ? [
+          ...(restaurantConfig.value?.restaurantConfig?.availableSlotsToday ?? []),
+          ...(restaurantConfig.value?.restaurantConfig?.advanceOrderDays ?? []).flatMap(
+            (day) => day.slots,
+          ),
+        ].find((s) => s.value === slotValue)
       : null
     const block = checkoutPreflight({
       orderingAvailable: isOrderingAvailable.value,

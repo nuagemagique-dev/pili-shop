@@ -397,6 +397,8 @@
     "addAddress": "Add address",
     "addressComment": "Address details",
     "addressCommentPlaceholder": "e.g. 2nd floor, ring twice",
+    "orderDay": "Day",
+    "today": "Today",
     "preferredTime": "Preferred time",
     "asapDelivery": "As soon as possible (40–60 min)",
     "asapDeliveryShort": "ASAP (40–60 min)",
@@ -552,7 +554,7 @@
       "slotExpiredAutoReset": "Your selected time slot has expired and was reset.",
       "slotTooSoon": "The selected time slot is too soon. Please choose a later time.",
       "slotOutsideHours": "The selected time slot is outside the opening hours.",
-      "slotNotToday": "The time slot must be for today.",
+      "slotNotToday": "The time slot must be for today or for a day open to orders in advance.",
       "slotNotAligned": "Time slots must be aligned to 15-minute intervals.",
       "orderingClosedToday": "We are not taking orders today.",
       "tooManyRequests": "Too many attempts. Please wait a few minutes before trying again.",
@@ -800,6 +802,7 @@
   },
   "ordering": {
     "closedPreorder": "We're closed right now. Order now for {time}.",
+    "advanceOpen": "You can already order for {days}.",
     "loadFailed": "We couldn't check whether ordering is open."
   },
   "orderStatus": {

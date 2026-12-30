@@ -1,5 +1,12 @@
-import { bookableSlots, canPlaceOrder, orderingStatus } from '#engine/utils/orderingAvailability'
+import {
+  bookableAdvanceDays,
+  bookableSlots,
+  canPlaceOrder,
+  orderingStatus,
+} from '#engine/utils/orderingAvailability'
 import { computed, ref } from 'vue'
+import { formatWeekdayDate } from '#engine/utils/datetime'
+import { useDateLocale } from './useDateLocale'
 import { useIntervalFn } from '@vueuse/core'
 import { useOrderingPolicy } from './useOrderingPolicy'
 import { useRestaurantConfig } from './useRestaurantConfig'
@@ -8,12 +15,14 @@ import { useRestaurantConfig } from './useRestaurantConfig'
  * Everything the UI needs to know about "can I order right now?", from the restaurant config, in
  * one place (audit M6 + M7). Surfaces must NOT re-derive any of this from isOrderingCurrentlyOpen.
  *
- *  - isAvailable: ordering is enabled and either open or still bookable ahead today (the one gate
+ *  - isAvailable: ordering is enabled and either open or still bookable ahead (the one gate
  *    for pay buttons, cart links, the post-login redirect). False until the config has loaded.
  *  - isClosed: the config HAS loaded and says nothing can be ordered. The only condition that may
  *    show a "closed" banner or a disabled "ordering unavailable" button: a config that is still
  *    loading, or failed to load, says nothing about opening hours.
- *  - isPreorderOnly / preorderTime: closed right now but a slot today can still be booked ("order now for 19:00").
+ *  - isPreorderOnly / preorderTime: closed right now but a slot can still be booked ("order now for 19:00",
+ *    or "for Thursday 31 December 12:00" when only a day open to orders in advance is left).
+ *  - advanceDays: the days after today that can be ordered for now, for the notice on the menu.
  *  - isLoading / loadFailed: no config yet, with / without a failed request (retry with `retry`).
  */
 export async function useOrderingAvailability(options: { lazy?: boolean; server?: boolean } = {}) {
@@ -24,6 +33,7 @@ export async function useOrderingAvailability(options: { lazy?: boolean; server?
    */
   const nowMs = ref(Date.now())
   const { policy } = useOrderingPolicy()
+  const dateLocale = useDateLocale()
   if (import.meta.client)
     useIntervalFn(() => {
       nowMs.value = Date.now()
@@ -44,15 +54,26 @@ export async function useOrderingAvailability(options: { lazy?: boolean; server?
   const isPreorderOnly = computed(() => status.value === 'preorder')
   /** Ordering is switched off by the restaurant (the config says so, as opposed to not having a config). */
   const isOrderingDisabled = computed(() => status.value === 'disabled')
-  /** "HH:MM" (restaurant time) of the first slot a pre-order can be booked for. */
-  const firstSlotLabel = computed(
-    () =>
-      bookableSlots(
-        current.value?.availableSlotsToday,
-        { preparationMinutes: current.value?.preparationMinutes, nowMs: nowMs.value },
-        policy.value,
-      )[0]?.label ?? null,
+  const at = computed(() => ({
+    preparationMinutes: current.value?.preparationMinutes,
+    nowMs: nowMs.value,
+  }))
+  const slotsToday = computed(() =>
+    bookableSlots(current.value?.availableSlotsToday, at.value, policy.value),
   )
+  const advanceDays = computed(() =>
+    current.value?.orderingEnabled === true
+      ? bookableAdvanceDays(current.value.advanceOrderDays, at.value, policy.value)
+      : [],
+  )
+  /** The first slot a pre-order can be booked for: "HH:MM" (restaurant time), after its day when it is not today. */
+  const firstSlotLabel = computed(() => {
+    if (slotsToday.value[0]) return slotsToday.value[0].label
+    const slot = advanceDays.value[0]?.slots[0]
+    return slot ? `${formatWeekdayDate(slot.value, dateLocale.value)} ${slot.label}` : null
+  })
+  /** Closed for today: only a day in advance can be ordered for. */
+  const advanceOnly = computed(() => isPreorderOnly.value && slotsToday.value.length === 0)
   /** The slot time to advertise ("order now for 19:00"), only while pre-ordering is what is on offer. */
   const preorderTime = computed(() => (isPreorderOnly.value ? firstSlotLabel.value : null))
 
@@ -76,5 +97,7 @@ export async function useOrderingAvailability(options: { lazy?: boolean; server?
     isOrderingDisabled,
     firstSlotLabel,
     preorderTime,
+    advanceDays,
+    advanceOnly,
   }
 }

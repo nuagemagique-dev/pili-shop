@@ -6,7 +6,8 @@
  * the restaurant is closed as long as it carries a fixed same-day slot that is inside the day's
  * ordering intervals, so ordering is possible when
  *
- *   orderingEnabled && (isOrderingCurrentlyOpen || there is still a bookable slot today)
+ *   orderingEnabled && (isOrderingCurrentlyOpen || there is still a bookable slot today, or on a day the
+ *   restaurant opened to orders in advance)
  *
  * (audit finding M6: the gate used to check only isOrderingCurrentlyOpen, which made the
  * "pick a time for today" flow of the collection options unreachable).
@@ -24,15 +25,24 @@ export interface OrderingTimeSlot {
   value: string
 }
 
+/** A day after today the restaurant opened to orders in advance (New Year's Eve), with its slots. */
+export interface AdvanceOrderDay<Slot extends OrderingTimeSlot = OrderingTimeSlot> {
+  /** "YYYY-MM-DD" in the restaurant's time zone. */
+  date: string
+  slots: Slot[]
+}
+
 export interface OrderingConfigInput {
   orderingEnabled?: boolean | null
   isOrderingCurrentlyOpen?: boolean | null
   availableSlotsToday?: OrderingTimeSlot[] | null
+  advanceOrderDays?: AdvanceOrderDay[] | null
   preparationMinutes?: number | null
 }
 
 /**
- * Open: orders as soon as possible; preorder: closed right now but a slot today can still be booked;
+ * Open: orders as soon as possible; preorder: closed right now but a slot can still be booked, today or on a day open to orders in
+ * advance;
  * closed: nothing can be ordered right now; disabled: ordering is switched off.
  */
 export type OrderingStatus = 'open' | 'preorder' | 'closed' | 'disabled'
@@ -60,13 +70,24 @@ export const preparationBufferMs = (
  * The slots of today that can still be booked at `nowMs`: the same cut-off the backend applies when the
  * order is placed, so the gate, the picker and the order never disagree on a stale config.
  */
-export function bookableSlots(
-  slots: OrderingTimeSlot[] | null | undefined,
+export function bookableSlots<Slot extends OrderingTimeSlot>(
+  slots: Slot[] | null | undefined,
   { preparationMinutes, nowMs }: { preparationMinutes: number | null | undefined; nowMs: number },
   policy: SlotPolicy,
-): OrderingTimeSlot[] {
+): Slot[] {
   const cutoff = nowMs + preparationBufferMs(preparationMinutes, policy)
   return (slots ?? []).filter((slot) => new Date(slot.value).getTime() >= cutoff)
+}
+
+/** The days open to orders in advance with the slots that can still be booked; a day without any is left out. */
+export function bookableAdvanceDays<Slot extends OrderingTimeSlot>(
+  days: AdvanceOrderDay<Slot>[] | null | undefined,
+  at: { preparationMinutes: number | null | undefined; nowMs: number },
+  policy: SlotPolicy,
+): AdvanceOrderDay<Slot>[] {
+  return (days ?? [])
+    .map((day) => ({ ...day, slots: bookableSlots(day.slots, at, policy) }))
+    .filter((day) => day.slots.length > 0)
 }
 
 export function orderingStatus(
@@ -76,16 +97,14 @@ export function orderingStatus(
 ): OrderingStatus {
   if (config?.orderingEnabled !== true) return 'disabled'
   if (config.isOrderingCurrentlyOpen === true) return 'open'
-  return bookableSlots(
-    config.availableSlotsToday,
-    { preparationMinutes: config.preparationMinutes, nowMs },
-    policy,
-  ).length > 0
+  const at = { preparationMinutes: config.preparationMinutes, nowMs }
+  return bookableSlots(config.availableSlotsToday, at, policy).length > 0 ||
+    bookableAdvanceDays(config.advanceOrderDays, at, policy).length > 0
     ? 'preorder'
     : 'closed'
 }
 
-/** The one gate: ordering is enabled and either open or still bookable ahead today. */
+/** The one gate: ordering is enabled and either open or still bookable ahead. */
 export const canPlaceOrder = (
   config: OrderingConfigInput | null | undefined,
   nowMs: number,

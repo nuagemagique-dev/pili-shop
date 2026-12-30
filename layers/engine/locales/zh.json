@@ -396,6 +396,8 @@
     "addAddress": "添加地址",
     "addressComment": "地址备注",
     "addressCommentPlaceholder": "例如：2楼，请按两次门铃",
+    "orderDay": "日期",
+    "today": "今天",
     "preferredTime": "期望时间",
     "asapDelivery": "尽快送达（约 40–60 分钟）",
     "asapDeliveryShort": "尽快（40–60 分钟）",
@@ -552,7 +554,7 @@
       "slotExpiredAutoReset": "您选择的时间段已过期，已自动重置。",
       "slotTooSoon": "所选时间段太近，请选择更晚的时间。",
       "slotOutsideHours": "所选时间段超出营业时间范围。",
-      "slotNotToday": "只能选择今天的时间段。",
+      "slotNotToday": "只能选择今天或已开放提前预订的日期。",
       "slotNotAligned": "时间段须以 15 分钟为间隔。",
       "orderingClosedToday": "今天暂停接单。",
       "tooManyRequests": "尝试次数过多。请等待几分钟后再试。",
@@ -796,6 +798,7 @@
   },
   "ordering": {
     "closedPreorder": "我们目前休息中，现在即可预订 {time} 的餐点。",
+    "advanceOpen": "现在即可预订 {days} 的餐点。",
     "loadFailed": "无法确认当前是否可以下单。"
   },
   "orderStatus": {
