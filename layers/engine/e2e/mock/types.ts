@@ -98,6 +98,8 @@ export interface Scenario {
   invoiceFailure: boolean
   /** `POST /feedback` (contact form) is refused: 400 invalid input, 400 captcha_failed, 429 or 500. */
   feedbackFailure: 'invalid' | 'captcha_failed' | 'rate_limited' | 'server' | null
+  /** `POST /unsubscribe` (link of a promotional e-mail) answers 500. */
+  unsubscribeFailure: boolean
   /** Promo codes by (upper-case) code. */
   coupons: Record<string, CouponRule>
   /** The ids of the products put forward (the menu's "À la une" row). Empty by default: no row unless a spec asks. */

@@ -780,6 +780,16 @@
       }
     }
   },
+  "unsubscribe": {
+    "title": "Stop receiving our offers",
+    "body": "Click the button to stop receiving our offers by email. You will still get the emails about your orders.",
+    "confirm": "Unsubscribe",
+    "doneTitle": "You are unsubscribed",
+    "doneBody": "You will no longer receive our offers by email. You can turn them back on in your account at any time.",
+    "invalid": "This link is incomplete or no longer valid. You can also unsubscribe from your account.",
+    "account": "Go to my account",
+    "failed": "We couldn't unsubscribe you. Please try again in a moment."
+  },
   "accountDeletion": {
     "title": "Account deletion",
     "lastUpdated": "Last updated: 08/06/2026",

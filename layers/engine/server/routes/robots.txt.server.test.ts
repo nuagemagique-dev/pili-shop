@@ -43,7 +43,7 @@ describe('on the production domain', () => {
     expect(lines[0]).toBe('User-agent: *')
     expect(lines).toContain('Allow: /')
     expect(lines).not.toContain('Disallow: /')
-    for (const area of ['auth/', 'cart', 'checkout', 'order-completed/']) {
+    for (const area of ['auth/', 'cart', 'checkout', 'order-completed/', 'unsubscribe']) {
       expect(lines).toContain(`Disallow: /${area}`)
       expect(lines).toContain(`Disallow: /*/${area}`)
     }

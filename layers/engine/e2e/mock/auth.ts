@@ -11,6 +11,7 @@ import type { MockState } from './state.ts'
  *   POST /auth/authorize-proxy               { authorizeUrl }  (inline checkout login) -> { authRequestId }
  *   POST /auth/finalize                      { authRequestId, sessionId, sessionToken }-> { callbackUrl }
  *   GET  /orders/:id/invoice                 a one-page PDF, `Content-Disposition: attachment`
+ *   POST /unsubscribe?token=                 the unsubscribe page -> { status }; only UNSUBSCRIBE_TOKEN is known
  *   POST /feedback                           the contact page's form -> { success }; refused as `scenario.feedbackFailure` says
  *
  * `finalize` is the hand-off back to Zitadel: it answers with the app's own `/auth/callback?code=..&state=..` (the code is
@@ -57,7 +58,8 @@ export function handleRest(
   if (!url.pathname.startsWith(`${prefix}/`)) return false
   const path = url.pathname.slice(prefix.length)
   const invoice = /^\/orders\/([^/]+)\/invoice$/u.exec(path)
-  if (!path.startsWith('/auth/') && !invoice && path !== '/feedback') return false
+  if (!path.startsWith('/auth/') && !invoice && path !== '/feedback' && path !== '/unsubscribe')
+    return false
   return run()
 
   async function run(): Promise<boolean> {
@@ -74,6 +76,10 @@ export function handleRest(
       json(res, 405, { error: 'method not allowed' })
       return true
     }
+    if (path === '/unsubscribe') {
+      unsubscribe(res, state, url.searchParams.get('token'))
+      return true
+    }
     if (path === '/feedback') {
       feedback(res, state, input)
       return true
@@ -81,6 +87,17 @@ export function handleRest(
     handleAuth(res, state, path, input, selfUrl)
     return true
   }
+}
+
+/** The token of the mock customer's unsubscribe link. */
+export const UNSUBSCRIBE_TOKEN = '7d0f3c52-6a51-4c0e-9b0a-2f8f3f1f9e11'
+
+function unsubscribe(res: ServerResponse, state: MockState, token: string | null) {
+  if (state.scenario.unsubscribeFailure) json(res, 500, { error: 'internal_error' })
+  else if (token === UNSUBSCRIBE_TOKEN) {
+    state.user.notifyMarketing = false
+    json(res, 200, { status: 'ok' })
+  } else json(res, 404, { error: 'unknown_token' })
 }
 
 function feedback(res: ServerResponse, state: MockState, input: Record<string, unknown>) {

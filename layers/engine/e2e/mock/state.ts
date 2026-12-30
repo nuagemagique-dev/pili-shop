@@ -84,6 +84,7 @@ export const defaultScenario = (): Scenario => ({
   },
   invoiceFailure: false,
   feedbackFailure: null,
+  unsubscribeFailure: false,
   operationFailures: {},
   coupons: {
     WELCOME10: { kind: 'percent', value: 10, minOrder: 15 },

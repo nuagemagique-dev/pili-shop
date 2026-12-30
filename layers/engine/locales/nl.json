@@ -780,6 +780,16 @@
       }
     }
   },
+  "unsubscribe": {
+    "title": "Geen aanbiedingen meer ontvangen",
+    "body": "Klik op de knop om onze aanbiedingen niet meer per e-mail te ontvangen. U krijgt nog wel de e-mails over uw bestellingen.",
+    "confirm": "Uitschrijven",
+    "doneTitle": "U bent uitgeschreven",
+    "doneBody": "U ontvangt onze aanbiedingen niet meer per e-mail. U kunt ze op elk moment weer inschakelen in uw account.",
+    "invalid": "Deze link is onvolledig of niet meer geldig. U kunt zich ook uitschrijven via uw account.",
+    "account": "Naar mijn account",
+    "failed": "Het uitschrijven is niet gelukt. Probeer het zo meteen opnieuw."
+  },
   "accountDeletion": {
     "title": "Account verwijderen",
     "lastUpdated": "Laatst bijgewerkt: 08/06/2026",
