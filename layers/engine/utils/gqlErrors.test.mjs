@@ -211,6 +211,43 @@ test('coupon refusals: code first, old-backend text second, generic last', () =>
   )
 })
 
+test('a code whose minimum is not met names the minimum and what is missing', () => {
+  const refusal = (result, basket) =>
+    describeCouponRefusal(
+      { valid: false, errorCode: 'COUPON_MIN_ORDER_NOT_MET', ...result },
+      POLICY,
+      basket,
+    )
+  const spaced = (descriptor) =>
+    Object.values(descriptor.params ?? {}).map((text) => text.replaceAll(/\s/gu, ' '))
+  const basket = { goodsCents: 2750, locale: 'fr' }
+
+  // ValidateCoupon: the number in the English message. quoteOrder: the minimum of the issue.
+  for (const result of [
+    { errorMessage: 'minimum order amount of 40 not met' },
+    { errorMessage: 'minimum order amount of 40.00 not met' },
+    { errorCode: null, errorMessage: 'minimum order amount of 40 not met' },
+    { minimum: '40' },
+  ]) {
+    const described = refusal(result, basket)
+    assert.equal(described.key, 'notify.errors.couponMinOrderMissing')
+    assert.deepEqual(spaced(described), ['40,00 €', '12,50 €'])
+  }
+  assert.deepEqual(spaced(refusal({ minimum: '40' }, { goodsCents: 3990, locale: 'en' })), [
+    '€40.00',
+    '€0.10',
+  ])
+
+  // No minimum, no basket, or a basket that is not under it: no amount is made up.
+  for (const [result, cart] of [
+    [{}, basket],
+    [{ errorMessage: 'something else' }, basket],
+    [{ minimum: '40' }, undefined],
+    [{ minimum: '40' }, { goodsCents: 4000, locale: 'fr' }],
+  ])
+    assert.deepEqual(refusal(result, cart), { key: 'notify.errors.couponMinOrderNotMet' })
+})
+
 test('an app-only code has its own message wherever the backend reports it', () => {
   // validateCoupon (the code field), createOrder (the error) and quoteOrder (an issue of the quote).
   assert.equal(

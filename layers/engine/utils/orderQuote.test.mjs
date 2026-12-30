@@ -292,7 +292,21 @@ test('coupon verdict: it follows the basket, is dropped when refused, and is lef
       withCoupon({ code: 'T10', valid: false, errorCode: 'COUPON_MIN_ORDER_NOT_MET' }, '0.00'),
       'T10',
     ),
-    { kind: 'refused', errorCode: 'COUPON_MIN_ORDER_NOT_MET' },
+    { kind: 'refused', errorCode: 'COUPON_MIN_ORDER_NOT_MET', minimum: null },
+  )
+  // The minimum of the code comes with the issue of the same name.
+  assert.deepEqual(
+    couponVerdict(
+      quote({
+        coupon: { code: 'T10', valid: false, errorCode: 'COUPON_MIN_ORDER_NOT_MET' },
+        issues: [
+          { code: 'DELIVERY_MINIMUM_NOT_MET', minimum: '25' },
+          { code: 'COUPON_MIN_ORDER_NOT_MET', minimum: '40' },
+        ],
+      }),
+      'T10',
+    ),
+    { kind: 'refused', errorCode: 'COUPON_MIN_ORDER_NOT_MET', minimum: '40' },
   )
   assert.deepEqual(
     couponVerdict(withCoupon({ code: 'T10', valid: false, errorCode: 'UNAUTHENTICATED' }), 'T10'),

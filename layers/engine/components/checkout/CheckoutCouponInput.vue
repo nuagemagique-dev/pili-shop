@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { formatCents } from '#engine/lib/price'
 import { useCartStore } from '#engine/stores/cart'
 import { useCouponCode } from '#engine/composables/useCouponCode'
@@ -96,6 +96,14 @@ const statusMessage = ref('')
 // Applying swaps the input for the applied state (and removing swaps it back): focus follows to the new control instead of dropping to <body>.
 const inputRef = ref<HTMLInputElement | null>(null)
 const removeButtonRef = ref<HTMLButtonElement | null>(null)
+
+// A refusal names what is missing for this basket: it is out of date once the basket changes.
+watch(
+  () => cartStore.subtotalCents,
+  () => {
+    errorMessage.value = ''
+  },
+)
 
 const applyCoupon = async () => {
   if (!couponInput.value.trim()) return

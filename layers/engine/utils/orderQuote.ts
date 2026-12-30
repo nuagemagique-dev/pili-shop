@@ -232,12 +232,13 @@ export function totalsFromQuote(
 /*
  * What the quote says about the coupon the cart carries:
  *  - 'applied'   the code is valid; `discountCents` is what it takes off now (it follows the basket)
- *  - 'refused'   the code no longer applies (`errorCode`): remove it and tell the customer why
+ *  - 'refused'   the code no longer applies (`errorCode`, and its `minimum` in euros when the basket is
+ *                too small for it): remove it and tell the customer why
  *  - 'unchanged' nothing to do (no coupon, a different code, or the server did not evaluate it)
  */
 export type CouponVerdict =
   | { kind: 'applied'; discountCents: number }
-  | { kind: 'refused'; errorCode: string }
+  | { kind: 'refused'; errorCode: string; minimum: string | null }
   | { kind: 'unchanged' }
 
 export function couponVerdict(quote: OrderQuote, cartCouponCode: string | null): CouponVerdict {
@@ -253,7 +254,8 @@ export function couponVerdict(quote: OrderQuote, cartCouponCode: string | null):
     errorCode === COUPON_NOT_EVALUATED
   )
     return { kind: 'unchanged' }
-  return { kind: 'refused', errorCode }
+  const minimum = quote.issues.find((issue) => issue.code === errorCode)?.minimum ?? null
+  return { kind: 'refused', errorCode, minimum }
 }
 
 /**

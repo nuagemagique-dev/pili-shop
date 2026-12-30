@@ -3,7 +3,7 @@
 export interface CouponValidation {
   valid: boolean
   discountAmount: string
-  /** English backend text: for logs only, never shown (see utils/gqlErrors.ts). */
+  /** English backend text, never shown: utils/gqlErrors.ts only reads the minimum of a code from it. */
   errorMessage: string | null
   /** Stable refusal code (COUPON_INVALID, COUPON_MIN_ORDER_NOT_MET, COUPON_APP_ONLY, COUPON_RATE_LIMITED); absent on an old backend. */
   errorCode?: string | null

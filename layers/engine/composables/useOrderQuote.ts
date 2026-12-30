@@ -11,6 +11,7 @@ import { cartLineKeys } from '#engine/utils/cartLines'
 import { createQuoteCycle } from '#engine/utils/quoteCycle'
 import { describeCouponRefusal } from '#engine/utils/gqlErrors'
 import { reportError } from '#engine/utils/reportError'
+import { toCents } from '#engine/utils/money'
 import { useAuthStore } from '#engine/stores/auth'
 import { useCartStore } from '#engine/stores/cart'
 import { useI18n } from 'vue-i18n'
@@ -80,7 +81,7 @@ export function useOrderQuote(options: UseOrderQuoteOptions = {}) {
   const quoteStore = useQuoteStore()
   const notifications = useNotificationsStore()
   const gqlFetch: GqlFetch = useNuxtApp().$gqlFetch
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { policy } = useOrderingPolicy()
 
   const quoteKey = computed(() =>
@@ -100,8 +101,9 @@ export function useOrderQuote(options: UseOrderQuoteOptions = {}) {
     } else if (verdict.kind === 'refused') {
       const code = cartStore.couponCode ?? ''
       const refusal = describeCouponRefusal(
-        { valid: false, errorCode: verdict.errorCode },
+        { valid: false, errorCode: verdict.errorCode, minimum: verdict.minimum },
         policy.value,
+        { goodsCents: toCents(quote.subtotal), locale: locale.value },
       )
       cartStore.couponCode = null
       cartStore.couponDiscountCents = 0
