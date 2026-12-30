@@ -799,7 +799,7 @@
   },
   "ordering": {
     "closedPreorder": "我们目前休息中，现在即可预订 {time} 的餐点。",
-    "advanceOpen": "现在即可预订 {days} 的餐点。",
+    "advanceOpen": "现在即可预订 {days} 的餐点，日期在结账时选择。",
     "loadFailed": "无法确认当前是否可以下单。"
   },
   "orderStatus": {

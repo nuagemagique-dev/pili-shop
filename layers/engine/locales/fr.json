@@ -803,7 +803,7 @@
   },
   "ordering": {
     "closedPreorder": "Nous sommes fermés pour le moment. Commandez dès maintenant pour {time}.",
-    "advanceOpen": "Vous pouvez déjà commander pour {days}.",
+    "advanceOpen": "Vous pouvez déjà commander pour {days}. La date se choisit au moment de valider la commande.",
     "loadFailed": "Impossible de vérifier si les commandes sont ouvertes."
   },
   "orderStatus": {

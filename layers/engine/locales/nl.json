@@ -803,7 +803,7 @@
   },
   "ordering": {
     "closedPreorder": "We zijn momenteel gesloten. Bestel nu voor {time}.",
-    "advanceOpen": "U kunt al bestellen voor {days}.",
+    "advanceOpen": "U kunt al bestellen voor {days}. U kiest de datum bij het afrekenen.",
     "loadFailed": "We konden niet controleren of bestellen mogelijk is."
   },
   "orderStatus": {

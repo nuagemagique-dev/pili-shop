@@ -803,7 +803,7 @@
   },
   "ordering": {
     "closedPreorder": "We're closed right now. Order now for {time}.",
-    "advanceOpen": "You can already order for {days}.",
+    "advanceOpen": "You can already order for {days}. You choose the date at checkout.",
     "loadFailed": "We couldn't check whether ordering is open."
   },
   "orderStatus": {
