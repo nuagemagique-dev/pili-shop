@@ -215,6 +215,19 @@ test.describe('A later day open to orders in advance', () => {
     await page.waitForURL('**/fr/order-completed/**')
     const [order] = await backend.mock.createdOrders()
     expect(order?.input).toMatchObject({ preferredReadyTime: chosen })
+
+    // Until the kitchen accepts it, the customer still reads which day and time they asked for.
+    const brussels = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', ...options }).format(
+        new Date(chosen),
+      )
+    const date = brussels({ day: '2-digit', month: '2-digit', year: 'numeric' })
+    const time = brussels({ hour: '2-digit', minute: '2-digit' })
+    const asked = page.getByTestId('order-ready-time')
+    await expect(asked).toContainText('Heure souhaitée')
+    await expect(asked).toContainText(`${date}, ${time}`)
+    await page.goto('/fr/me/orders')
+    await expect(asked).toContainText(`${date} ${time}`)
   })
 })
 
