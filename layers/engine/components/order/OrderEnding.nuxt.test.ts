@@ -1,7 +1,7 @@
 // What a customer reads when an order ended badly or was refunded: the confirmation page's title and text, the
 // payment line of the receipt, and the refund line of the order lists.
 // Run: `vp test run layers/engine/components/order/OrderEnding.nuxt.test.ts`.
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { makeOrder, makePayment } from '../../../../test/fixtures/order'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import type { Order } from '#engine/types'
@@ -24,9 +24,12 @@ const { default: OrderCompletedPage } = await import('#engine/pages/order-comple
 const paidWith = (amountRefunded: number | null) => makePayment({ status: 'paid', amountRefunded })
 
 describe('the confirmation page of an order that is over', () => {
+  // A day before the order placed ahead: on the day itself the page shows the time alone.
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T17:00:00+01:00') })
     clearNuxtData()
   })
+  afterEach(() => vi.useRealTimers())
   const open = async (order: Partial<Order>) => {
     gqlFetch.mockResolvedValue({
       myOrder: makeOrder({
