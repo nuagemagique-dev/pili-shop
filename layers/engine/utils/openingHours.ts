@@ -50,7 +50,10 @@ export const collapseHours = (hours: BrandOpeningHours): HoursRun[] => {
 export const formatHm = (hm: string, locale: string): string =>
   locale.startsWith('fr') ? hm.replace(':', 'h') : hm
 
-/** A day's hours in one line: "12h00 - 14h30, 18h00 - 22h30"; `closed` for a day without any. */
+/**
+ * A day's hours in one line: "12h00 - 14h30, 18h00 - 22h30"; `closed` for a day without any. Services that touch or
+ * overlap are one: "11h00 - 22h00", a day without a break.
+ */
 export const formatDayHours = (
   hours: BrandDayHours | null,
   locale: string,
@@ -59,10 +62,11 @@ export const formatDayHours = (
   if (!hours) return closed
   const span = (open: string, close: string) =>
     `${formatHm(open, locale)} - ${formatHm(close, locale)}`
-  const lunch = span(hours.open, hours.close)
-  return hours.dinnerOpen !== undefined && hours.dinnerClose !== undefined
-    ? `${lunch}, ${span(hours.dinnerOpen, hours.dinnerClose)}`
-    : lunch
+  const { open, close, dinnerOpen, dinnerClose } = hours
+  if (dinnerOpen === undefined || dinnerClose === undefined) return span(open, close)
+  return dinnerOpen >= open && dinnerOpen <= close
+    ? span(open, dinnerClose)
+    : `${span(open, close)}, ${span(dinnerOpen, dinnerClose)}`
 }
 
 /** A day whose hours replace the weekly ones (RestaurantConfig.upcomingExceptions); `schedule` null: closed. */
