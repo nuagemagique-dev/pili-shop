@@ -490,7 +490,9 @@
       "OUT_OF_STOCK": "Uitverkocht",
       "KITCHEN_CLOSED": "Keuken gesloten",
       "DELIVERY_AREA": "Buiten de leveringszone",
-      "DUPLICATE": "Dubbele bestelling"
+      "DELAY_TOO_LONG": "Wachttijd te lang",
+      "DUPLICATE": "Dubbele bestelling",
+      "CUSTOMER_REQUEST": "Op uw verzoek"
     },
     "loadError": "We konden de bestelgegevens niet laden. Probeer het opnieuw.",
     "backToMenu": "Terug naar menu",
