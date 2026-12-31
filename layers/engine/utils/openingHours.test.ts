@@ -47,6 +47,15 @@ describe('formatting', () => {
     expect(formatDayHours(day, 'en', 'Closed')).toBe('11:30 - 22:00')
     expect(formatDayHours(split, 'fr', 'Fermé')).toBe('12h00 - 14h30, 18h00 - 22h30')
     expect(formatDayHours(null, 'fr', 'Fermé')).toBe('Fermé')
+    // No break: the evening starts when lunch ends, or before.
+    for (const dinnerOpen of ['15:00', '14:45'])
+      expect(
+        formatDayHours(
+          { open: '11:00', close: '15:00', dinnerOpen, dinnerClose: '22:00' },
+          'fr',
+          'Fermé',
+        ),
+      ).toBe('11h00 - 22h00')
   })
 })
 
