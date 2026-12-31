@@ -72,6 +72,9 @@
         @retry="retryConfig()"
       />
 
+      <!-- While ordering is off altogether, the banner above is the news -->
+      <DeliveryPausedNotice v-if="!isClosed" class="mx-0 sm:mx-4 mt-4" />
+
       <!-- While only a day in advance is left, the banner above already names it -->
       <div v-if="advanceDays.length > 0 && !advanceOnly" class="mx-0 sm:mx-4 mt-4">
         <AdvanceOrderNotice :days="advanceDays" />
@@ -467,6 +470,7 @@ import { useDebounce, useEventBus, useMediaQuery, useMounted } from '@vueuse/cor
 import { useBrandPhone } from '#engine/composables/useBrandPhone'
 import LoadError from '#engine/components/LoadError.vue'
 import AdvanceOrderNotice from '#engine/components/AdvanceOrderNotice.vue'
+import DeliveryPausedNotice from '#engine/components/DeliveryPausedNotice.vue'
 import { useOrderingAvailability } from '#engine/composables/useOrderingAvailability'
 import { useTracking } from '#engine/composables/useTracking'
 import { buildMenuSchema } from '#engine/utils/menuSchema'

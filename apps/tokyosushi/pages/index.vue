@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { RESTAURANT_TZ, getBrusselsParts, isSameBrusselsDay } from '#engine/utils/datetime'
 import { useCartStore } from '#engine/stores/cart'
+import DeliveryPausedNotice from '#engine/components/DeliveryPausedNotice.vue'
 import { useBrandPhone } from '#engine/composables/useBrandPhone'
+import { useDeliveryMode } from '#engine/composables/useDeliveryMode'
 import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
 import { useDateLocale } from '#engine/composables/useDateLocale'
 
@@ -15,6 +17,7 @@ const { t } = useI18n()
 const dateLocale = useDateLocale()
 const cartStore = useCartStore()
 const { policyParams } = useOrderingPolicy()
+const { deliveryEnabled } = useDeliveryMode()
 const { brand } = useAppConfig()
 const { phoneHref } = useBrandPhone()
 
@@ -58,8 +61,10 @@ onMounted(() => {
 })
 
 const collection = computed<'DELIVERY' | 'PICKUP'>({
-  get: () => (hydrated.value ? cartStore.collectionOption : 'DELIVERY'),
+  get: () =>
+    hydrated.value ? cartStore.collectionOption : deliveryEnabled.value ? 'DELIVERY' : 'PICKUP',
   set: (v: 'DELIVERY' | 'PICKUP') => {
+    if (v === 'DELIVERY' && !deliveryEnabled.value) return
     cartStore.collectionOption = v
   },
 })
@@ -241,12 +246,15 @@ useHead({
             type="button"
             role="radio"
             :aria-checked="collection === 'DELIVERY'"
+            :disabled="!deliveryEnabled"
             @click="collection = 'DELIVERY'"
             :class="[
               'flex-1 inline-flex min-h-11 items-center justify-center gap-2 py-2.5 text-sm font-medium rounded-lg transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus:outline-hidden',
-              collection === 'DELIVERY'
-                ? 'bg-white text-neutral-900 shadow-xs'
-                : 'text-neutral-600 hover:text-neutral-700',
+              !deliveryEnabled
+                ? 'cursor-not-allowed text-neutral-600 opacity-70'
+                : collection === 'DELIVERY'
+                  ? 'bg-white text-neutral-900 shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-700',
             ]"
           >
             <svg
@@ -296,6 +304,8 @@ useHead({
             {{ $t('cart.pickup') }}
           </button>
         </div>
+
+        <DeliveryPausedNotice />
 
         <!-- Primary CTA -->
         <UiButton to="/menu" size="lg" block>

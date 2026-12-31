@@ -22,6 +22,7 @@
 
     <!-- ═══ ITEMS LIST ═══ -->
     <div v-if="hasLines" class="px-4 pb-4 space-y-2">
+      <DeliveryPausedNotice />
       <!-- Swipeable cart item wrapper -->
       <div
         v-for="(item, lineIndex) in cartStore.products"
@@ -384,6 +385,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRuntimeConfig, useSeoMeta } from '#imports'
 import type { CartItem } from '#engine/types'
 import CartLineIssues from '#engine/components/CartLineIssues.vue'
+import DeliveryPausedNotice from '#engine/components/DeliveryPausedNotice.vue'
 import QuoteUpdatingHint from '#engine/components/QuoteUpdatingHint.vue'
 import { formatCents } from '#engine/lib/price'
 import { useBottomBarOffset } from '#engine/composables/useBottomBarOffset'

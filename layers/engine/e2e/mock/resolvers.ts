@@ -55,7 +55,7 @@ function quoteContext(context: RequestContext) {
     catalog: state.catalog,
     coupons: state.scenario.coupons,
     authenticated: context.authenticated && !state.scenario.rejectSession,
-    deliveryEnabled: policyFor(state.brand).deliveryEnabled,
+    deliveryEnabled: policyFor(state.brand, state.scenario.restaurant).deliveryEnabled,
   }
 }
 

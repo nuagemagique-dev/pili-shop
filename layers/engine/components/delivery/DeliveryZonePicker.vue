@@ -39,7 +39,7 @@
         </svg>
         {{ $t('delivery.modal.deliveryTab') }}
         <span v-if="!deliveryEnabled" class="basis-full text-xs font-normal">
-          {{ $t('delivery.comingSoon') }}
+          {{ $t(deliveryPaused ? 'delivery.paused.short' : 'delivery.comingSoon') }}
         </span>
       </button>
       <button
@@ -248,7 +248,7 @@ const canConfirm = computed(() => {
 })
 
 const restaurantAddress = `${brand.address.street}\n${brand.address.postal} ${brand.address.city}`
-const { deliveryEnabled } = useDeliveryMode()
+const { deliveryEnabled, deliveryPaused } = useDeliveryMode()
 
 const setMode = (mode: 'DELIVERY' | 'PICKUP') => {
   if (mode === 'DELIVERY' && !deliveryEnabled.value) return

@@ -74,10 +74,11 @@
         />
         <span class="font-semibold">{{ option.label }}</span>
         <span v-if="option.disabled" class="mt-1 text-xs font-medium text-neutral-600">
-          {{ $t('delivery.comingSoon') }}
+          {{ $t('delivery.paused.short') }}
         </span>
       </button>
     </div>
+    <DeliveryPausedNotice />
 
     <!-- Address Section (if DELIVERY) -->
     <div
@@ -265,6 +266,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { BrandConfig } from '#engine/types/brand'
+import DeliveryPausedNotice from '#engine/components/DeliveryPausedNotice.vue'
 import CheckoutPhoneCapture from '#engine/components/checkout/CheckoutPhoneCapture.vue'
 import type { RestaurantTimeSlot } from '#engine/composables/useRestaurantConfig'
 import {
@@ -323,7 +325,7 @@ const { trackEvent } = useTracking()
 // Use backend ordering status when available
 const isOrderingDisabled = computed(() => !(orderingEnabled ?? true))
 
-// Delivery/Pickup options. Delivery switched off by the API stays visible but disabled ("available soon"); a
+// Delivery/Pickup options. Delivery switched off by the API stays visible but disabled ("temporarily unavailable"); a
 // takeaway-only brand (brand.deliveryEnabled false) shows the pickup address instead of the choice.
 const { deliveryEnabled, deliveryHidden } = useDeliveryMode()
 const collectionOptions = computed(() => [

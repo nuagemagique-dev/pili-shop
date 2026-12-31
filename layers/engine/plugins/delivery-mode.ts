@@ -8,7 +8,7 @@ import { watch } from 'vue'
  * Takeaway-only enforcement while delivery is not offered (see useDeliveryMode). The cart store starts a fresh
  * cart on PICKUP in that case (stores/cart.ts), but a cart persisted from before the flag, or a restored
  * state, may still say DELIVERY: watch the option and snap it back. The UI disables the delivery toggles with
- * an "available soon" label; this is the belt-and-braces layer underneath.
+ * a "temporarily unavailable" label; this is the belt-and-braces layer underneath.
  */
 export default defineNuxtPlugin(() => {
   const { deliveryEnabled } = useDeliveryMode()

@@ -30,9 +30,9 @@
           type="button"
           :aria-pressed="cartStore.collectionOption === option.value"
           :disabled="option.disabled"
-          :title="option.disabled ? `${option.label}: ${$t('delivery.comingSoon')}` : undefined"
+          :title="option.disabled ? `${option.label}: ${$t('delivery.paused.short')}` : undefined"
           :aria-label="
-            option.disabled ? `${option.label} (${$t('delivery.comingSoon')})` : undefined
+            option.disabled ? `${option.label} (${$t('delivery.paused.short')})` : undefined
           "
           :class="[
             'flex min-h-11 items-center gap-1 whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-full transition-colors duration-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
