@@ -273,6 +273,11 @@
   },
   "delivery": {
     "comingSoon": "Bientôt disponible",
+    "paused": {
+      "title": "Les livraisons sont temporairement désactivées.",
+      "details": "Vous pouvez toujours commander à emporter.",
+      "short": "Temporairement indisponible"
+    },
     "chip": {
       "verify": "Vérifier la zone",
       "verifyCompact": "Vérifier",

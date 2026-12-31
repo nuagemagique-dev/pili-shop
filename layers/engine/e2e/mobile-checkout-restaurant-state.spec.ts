@@ -177,6 +177,44 @@ test.describe('Closed, with time slots still bookable today (pre-order)', () => 
   })
 })
 
+test.describe('Deliveries stopped, pickup goes on', () => {
+  test('every page says so, delivery cannot be chosen, and a pickup order goes through', async ({
+    authenticatedPage: page,
+    backend,
+    brand,
+  }) => {
+    test.skip(brand !== 'tokyosushi', 'a takeaway-only brand has no delivery to stop')
+    await fillCart(page, [GYOZA])
+    const notice = page.getByTestId('delivery-paused')
+    await expect(notice).toHaveCount(0)
+
+    // Stopped while the customer is on the checkout with a delivery: the live config takes it back to pickup.
+    await gotoCheckout(page)
+    const delivery = page.getByTestId('checkout-option-delivery')
+    await delivery.click()
+    await expect(delivery).toHaveAttribute('aria-checked', 'true')
+    await backend.mock.restaurant('pickup-only')
+    await expect(notice).toContainText('Les livraisons sont temporairement désactivées')
+    await expect(delivery).toBeDisabled()
+    await expect(delivery).toContainText('Temporairement indisponible')
+    await expect(page.getByTestId('checkout-option-pickup')).toHaveAttribute('aria-checked', 'true')
+
+    for (const path of ['/fr', '/fr/menu', '/fr/cart']) {
+      await page.goto(path)
+      await expect(notice).toBeVisible()
+    }
+
+    await gotoCheckout(page)
+    await choosePayment(page, 'cash')
+    await page.getByTestId('cash-acknowledge').check()
+    await waitForQuote(page)
+    await payButton(page).click()
+    await page.waitForURL('**/fr/order-completed/**')
+    const [order] = await backend.mock.createdOrders()
+    expect(order?.input).toMatchObject({ orderType: 'PICKUP' })
+  })
+})
+
 test.describe('A later day open to orders in advance', () => {
   test('the menu says so, and the order carries a time of the day chosen at checkout', async ({
     authenticatedPage: page,

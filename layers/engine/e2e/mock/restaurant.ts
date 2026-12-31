@@ -26,9 +26,9 @@ const FEE_TIERS = [
 ]
 export const EXCLUDED_POSTCODES = ['4610']
 
-export const policyFor = (brand: MockBrand) => ({
+export const policyFor = (brand: MockBrand, mode: RestaurantMode = 'open') => ({
   // YGF launched takeaway-only: the API says so too.
-  deliveryEnabled: brand === 'tokyosushi',
+  deliveryEnabled: brand === 'tokyosushi' && mode !== 'pickup-only',
   deliveryMinimum: '25.00',
   deliveryMaxDistanceKm: DELIVERY_MAX_KM,
   deliveryFeeTiers: FEE_TIERS,
@@ -82,7 +82,7 @@ function advanceDay(now: Date) {
 
 /** The `restaurantConfig` answer for a mode. */
 export function restaurantConfigFor(mode: RestaurantMode, brand: MockBrand, now = new Date()) {
-  const open = mode === 'open' || mode === 'advance'
+  const open = mode === 'open' || mode === 'advance' || mode === 'pickup-only'
   const scheduled = mode === 'scheduled-only'
   const tomorrow = new Date(now.getTime() + 24 * 3_600_000)
   return {
@@ -96,7 +96,7 @@ export function restaurantConfigFor(mode: RestaurantMode, brand: MockBrand, now 
     advanceOrderDays: mode === 'advance' ? [advanceDay(now)] : [],
     nextOpeningAt: open ? null : tomorrow.toISOString(),
     upcomingExceptions: [],
-    policy: policyFor(brand),
+    policy: policyFor(brand, mode),
   }
 }
 

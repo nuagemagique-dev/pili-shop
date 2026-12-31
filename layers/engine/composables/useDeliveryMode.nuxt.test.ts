@@ -47,13 +47,18 @@ describe('useDeliveryMode', () => {
     expect(useDeliveryMode().deliveryHidden).toBe(true)
     serve(true)
     expect(useDeliveryMode().deliveryEnabled.value).toBe(false)
+    // A brand that never delivers has not "temporarily" stopped.
+    serve(false)
+    expect(useDeliveryMode().deliveryPaused.value).toBe(false)
   })
 
   it('is off when the API policy switches delivery off (the backend refuses DELIVERY_UNAVAILABLE)', () => {
     brandFlag.value = true
     // Still shown (disabled): the API may switch it back on.
     expect(useDeliveryMode().deliveryHidden).toBe(false)
+    expect(useDeliveryMode().deliveryPaused.value).toBe(false)
     serve(false)
+    expect(useDeliveryMode().deliveryPaused.value).toBe(true)
     expect(useDeliveryMode().deliveryEnabled.value).toBe(false)
   })
 

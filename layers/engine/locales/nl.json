@@ -273,6 +273,11 @@
   },
   "delivery": {
     "comingSoon": "Binnenkort beschikbaar",
+    "paused": {
+      "title": "Levering is tijdelijk niet beschikbaar.",
+      "details": "U kunt nog steeds bestellen om af te halen.",
+      "short": "Tijdelijk niet beschikbaar"
+    },
     "chip": {
       "verify": "Zone controleren",
       "verifyCompact": "Zone",

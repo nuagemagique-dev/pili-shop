@@ -273,6 +273,11 @@
   },
   "delivery": {
     "comingSoon": "Available soon",
+    "paused": {
+      "title": "Deliveries are temporarily unavailable.",
+      "details": "You can still order for pickup.",
+      "short": "Temporarily unavailable"
+    },
     "chip": {
       "verify": "Check delivery area",
       "verifyCompact": "Zone",

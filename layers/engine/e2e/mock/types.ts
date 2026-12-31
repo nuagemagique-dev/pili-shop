@@ -16,6 +16,8 @@ export type RestaurantMode =
   | 'advance'
   /** Ordering enabled, closed, nothing bookable. */
   | 'closed'
+  /** Open, but the restaurant stopped its deliveries: pickup only. */
+  | 'pickup-only'
   /** Ordering switched off by the restaurant. */
   | 'disabled'
 

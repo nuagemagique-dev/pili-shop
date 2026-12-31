@@ -9,12 +9,15 @@ import { useOrderingPolicy } from '#engine/composables/useOrderingPolicy'
  * refused with DELIVERY_UNAVAILABLE when it is off).
  *
  * `deliveryHidden`: the brand itself is takeaway-only (`brand.deliveryEnabled: false`), so delivery is not shown at
- * all (no disabled "available soon" toggle): the surfaces show the pickup address instead. A delivery the API alone
- * switched off stays visible and disabled.
+ * all (no disabled toggle): the surfaces show the pickup address instead.
+ *
+ * `deliveryPaused`: the brand delivers but the API alone switched delivery off, i.e. the restaurant stopped its
+ * deliveries for now. The toggle stays visible and disabled, next to DeliveryPausedNotice.
  */
 export const useDeliveryMode = () => {
   const { policy } = useOrderingPolicy()
   const { deliveryEnabled: brandFlag = true } = useAppConfig().brand
   const deliveryEnabled = computed(() => brandFlag && policy.value.deliveryEnabled)
-  return { deliveryEnabled, deliveryHidden: !brandFlag }
+  const deliveryPaused = computed(() => brandFlag && !policy.value.deliveryEnabled)
+  return { deliveryEnabled, deliveryHidden: !brandFlag, deliveryPaused }
 }

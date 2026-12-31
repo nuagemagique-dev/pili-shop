@@ -273,6 +273,11 @@
   },
   "delivery": {
     "comingSoon": "即将上线",
+    "paused": {
+      "title": "暂时停止配送。",
+      "details": "您仍可下单自取。",
+      "short": "暂时不可用"
+    },
     "chip": {
       "verify": "查看配送范围",
       "verifyCompact": "区域",
