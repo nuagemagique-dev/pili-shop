@@ -178,7 +178,9 @@ export interface OrderPatch {
     | 'OUT_OF_STOCK'
     | 'KITCHEN_CLOSED'
     | 'DELIVERY_AREA'
+    | 'DELAY_TOO_LONG'
     | 'DUPLICATE'
+    | 'CUSTOMER_REQUEST'
     | 'OTHER'
     | null
 }

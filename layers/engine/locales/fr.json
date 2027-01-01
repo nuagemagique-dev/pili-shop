@@ -495,7 +495,9 @@
       "OUT_OF_STOCK": "Rupture de stock",
       "KITCHEN_CLOSED": "Cuisine fermée",
       "DELIVERY_AREA": "Hors zone de livraison",
-      "DUPLICATE": "Commande en double"
+      "DELAY_TOO_LONG": "Délai trop important",
+      "DUPLICATE": "Commande en double",
+      "CUSTOMER_REQUEST": "À votre demande"
     },
     "loadError": "Impossible de charger les détails de la commande. Veuillez réessayer.",
     "backToMenu": "Retour au menu",

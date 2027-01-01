@@ -495,7 +495,9 @@
       "OUT_OF_STOCK": "Out of stock",
       "KITCHEN_CLOSED": "Kitchen closed",
       "DELIVERY_AREA": "Outside delivery area",
-      "DUPLICATE": "Duplicate order"
+      "DELAY_TOO_LONG": "Waiting time too long",
+      "DUPLICATE": "Duplicate order",
+      "CUSTOMER_REQUEST": "At your request"
     },
     "loadError": "We couldn't load the order details. Please try again.",
     "backToMenu": "Back to menu",
